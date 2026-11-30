@@ -4,7 +4,7 @@ PhoneBox has no accounts, no servers of its own, no telemetry, no analytics and 
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
 phone) connect to, so you can see exactly what leaves your machine and turn it off.
 
-Last updated: 2026-11-26 (PhoneBox 0.9.30).
+Last updated: 2026-11-30 (PhoneBox 0.10.2).
 
 ## What stays on your devices
 
@@ -277,10 +277,15 @@ shows it.
 the Windows agent asks `http://127.0.0.1:<configured port>/api/providers/client` at most once every two minutes
 while the phone requests it, cached for ten minutes after success (30 seconds after errors). A separate **Fetch live provider quotas** switch permits up to 30 requests to
 `/api/usage/{connectionId}` per refresh; 9Router may contact upstream providers, refresh OAuth credentials, and
-update its own database during these GETs. The agent sends no authentication header, cookie, or password, follows
-no redirects and uses no system proxy. If 9Router requires login it returns a login-required state; no password
-is attempted. The paired phone receives only account/provider names, plan, active flag, remaining percentages and
-reset times; no connection IDs or raw API results. Turn either switch off to stop these requests.
+update its own database during these GETs. If 9Router requires dashboard login and you enter its password in PhoneBox
+Settings, the Agent authenticates over loopback and sends its session cookie on these requests. Without a password it
+reports login required. The paired phone receives account display names (which may be email addresses), provider, plan, active
+flag, remaining percentages and reset times; no connection IDs, passwords, cookies or raw API results. On Windows,
+the optional 9Router dashboard password is stored in the current user's Windows Credential Manager, never in
+`config.json`, the settings export, phone payloads or logs. Its short-lived session cookie stays in Agent memory and
+is sent only to 9Router on `127.0.0.1`; no redirects or proxy. This login has dashboard-level privileges, not a
+read-only 9Router scope. Invalid credentials are not retried automatically. Turn the integration off to stop
+account/usage requests, or remove the saved password in Settings to delete it.
 
 | Feature | Where | What is sent |
 |---|---|---|

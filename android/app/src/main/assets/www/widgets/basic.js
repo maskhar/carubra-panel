@@ -1,4 +1,4 @@
-import { $, API, D, LEVEL_COLOR, alarmWake, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
+import { $, API, D, LEVEL_COLOR, alarmWake, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, nineRouterQuotaProviders, r1, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState } from './controls.js';
@@ -452,7 +452,7 @@ W.meters = {
 };
 
 W.quotas = {
-  needs: ['quotas', 'tick'],
+  needs: ['quotas', 'nine-router', 'tick'],
   /**
    * Creates the AI Quotas widget instance with optional paged provider rotation.
    */
@@ -494,6 +494,12 @@ W.quotas = {
     const getItems = () => {
       const want = getProviders();
       const items = quotaProviders().filter((p) => quotaWanted(want, p.id));
+      items.push(...nineRouterQuotaProviders());
+      if (cfg.nineRouter?.enabled && D.nineRouter &&
+        (D.nineRouter.status !== 'ready' || !D.nineRouter.accounts?.some((a) => a.active))) {
+        items.push({ id: '__nine_router_status__', isRouterStatus: true,
+          status: D.nineRouter.status === 'ready' ? 'no-active-accounts' : D.nineRouter.status });
+      }
       if (isOverviewEnabled() && D.quotas?.overview) {
         return [{ id: '__overview__', isOverview: true, overview: D.quotas.overview }, ...items];
       }
@@ -545,7 +551,7 @@ W.quotas = {
     };
 
     const render = () => {
-      if (!D.quotas) return;
+      if (!D.quotas && !D.nineRouter) return;
       const want = getProviders();
       const list = getItems();
       grid.replaceChildren();
@@ -564,6 +570,22 @@ W.quotas = {
       }
 
       for (const p of visible) {
+        if (p.isRouterStatus) {
+          const messages = {
+            'quota-fetch-off': 'Enable live 9Router quotas in Settings › General to show account cards.',
+            'login-required': '9Router login required. Save its dashboard password in Settings › General.',
+            'invalid-password': '9Router rejected the saved password. Check it in Settings › General.',
+            'rate-limited': '9Router is temporarily limiting login attempts. Wait before trying again.',
+            unavailable: '9Router is offline or unavailable.',
+            'no-active-accounts': 'No active 9Router accounts found.',
+          };
+          const card = h('div', 'q-card q-router-status', h('div', 'q-head', h('span', 'q-name', '9Router')),
+            h('div', 'q-reset', tp(messages[p.status] || '9Router returned an unsupported response.')));
+          card.style.setProperty('--q', Q_STYLE['nine-router'].color);
+          card.style.flex = needsPaging && ps === 2 ? '1 1 0' : '1';
+          grid.appendChild(card);
+          continue;
+        }
         if (p.isOverview) {
           grid.appendChild(renderOverviewCard(p.overview, needsPaging && ps === 2 ? '1 1 0' : '1.5'));
           continue;
@@ -687,7 +709,9 @@ W['nine-router'] = {
       const data = D.nineRouter;
       if (!data || data.status === 'disabled') { list.replaceChildren(h('div', 'empty', tp('Enable 9Router quotas in Settings › General.'))); return; }
       if (data.status !== 'ready' && data.status !== 'quota-fetch-off') {
-        const message = data.status === 'login-required' ? '9Router login required. Configure supported integration access in PhoneBox Settings.'
+        const message = data.status === 'login-required' ? '9Router login required. Save its dashboard password in Settings › General.'
+          : data.status === 'invalid-password' ? '9Router rejected the saved password. Check it in Settings › General.'
+            : data.status === 'rate-limited' ? '9Router is temporarily limiting login attempts. Wait before trying again.'
           : data.status === 'unavailable' ? '9Router is offline or unavailable.' : '9Router returned an unsupported response.';
         list.replaceChildren(h('div', 'empty', tp(message))); return;
       }

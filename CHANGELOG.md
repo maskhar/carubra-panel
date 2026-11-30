@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- 9Router: AI quotas shows a separate card for each active account, while Quota ring can pin an account and quota
+  window without switching when either becomes unavailable. Only active accounts trigger opted-in usage requests;
+  stable opaque selectors replace raw connection IDs, and account labels use the 9Router display name or email.
+- 9Router dashboard login: Settings can store its password in Windows Credential Manager and authenticate to the
+  existing local router without changing or restarting it. The session cookie stays in Agent memory; bad passwords
+  are not retried automatically, and lockout cooldowns are honored.
+
 ## 0.10.2 — 2026-11-30
 
 - **Prayer times** widget (Time category): computes the five daily Islamic prayer times offline in the panel with a

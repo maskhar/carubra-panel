@@ -1273,6 +1273,40 @@ app.MapPost("/api/volume", (int? level, string? op, AudioControl audio) =>
 app.MapGet("/api/quotas", (QuotaMonitor q) => Results.Json(new { providers = q.Snapshot(), overview = q.Overview() }));
 app.MapGet("/api/nine-router/quotas", async (NineRouterQuotas q, HttpContext ctx) =>
     Results.Json(await q.ReadAsync(ctx.RequestAborted)));
+// Password stays in Windows Credential Manager. Reject cross-site browser requests; any same-origin client that can
+// reach Settings may save/remove it, but this API never returns the secret.
+static bool IsDesktopSettingsFetch(HttpRequest req, int localPort) => req.HttpContext.Connection.LocalPort == localPort
+    && req.Headers["Sec-Fetch-Site"] == "same-origin" && req.Headers["Sec-Fetch-Mode"] == "cors"
+    && req.Headers["Sec-Fetch-Dest"] == "empty";
+app.MapGet("/api/nine-router/credential", (HttpRequest req, NineRouterQuotas q, ConfigStore cfg, int? port) =>
+{
+    if (!IsDesktopSettingsFetch(req, Port)) return Results.StatusCode(403);
+    var selectedPort = port ?? cfg.Get().NineRouter.Port;
+    return selectedPort is < 1 or > 65535 ? Results.BadRequest() : Results.Json(q.CredentialStatus(selectedPort));
+});
+app.MapPut("/api/nine-router/credential", async (HttpRequest req, NineRouterQuotas q, ConfigStore cfg, CancellationToken ct) =>
+{
+    if (!IsDesktopSettingsFetch(req, Port)) return Results.StatusCode(403);
+    if (req.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) != true) return Results.StatusCode(415);
+    if (req.ContentLength is > 8192) return Results.BadRequest(new { error = "Invalid credential request." });
+    NineRouterPasswordRequest? body;
+    try { body = await req.ReadFromJsonAsync<NineRouterPasswordRequest>(cancellationToken: ct); }
+    catch (JsonException) { return Results.BadRequest(new { error = "Invalid credential request." }); }
+    if (body is null || body.Port is < 1 or > 65535 || string.IsNullOrEmpty(body.Password)
+        || body.Password.Length > 2048 || body.Password.Any(char.IsControl))
+        return Results.BadRequest(new { error = "Enter a valid 9Router password." });
+    try { return Results.Json(new { status = await q.SavePasswordAsync(body.Port, body.Password!, ct) }); }
+    catch (Exception ex) when (ex is ArgumentException or PlatformNotSupportedException or System.ComponentModel.Win32Exception)
+    { return Results.BadRequest(new { error = ex is PlatformNotSupportedException ? "Credential Manager is available only on Windows." : "Could not store the 9Router password securely." }); }
+});
+app.MapDelete("/api/nine-router/credential", async (HttpRequest req, NineRouterQuotas q, int port, CancellationToken ct) =>
+{
+    if (!IsDesktopSettingsFetch(req, Port)) return Results.StatusCode(403);
+    if (port is < 1 or > 65535) return Results.BadRequest();
+    try { await q.RemovePasswordAsync(port, ct); return Results.Ok(new { status = "removed" }); }
+    catch (Exception ex) when (ex is PlatformNotSupportedException or System.ComponentModel.Win32Exception)
+    { return Results.BadRequest(new { error = "Could not remove the stored 9Router password." }); }
+});
 app.MapGet("/api/llamaswap", (LlamaSwapMonitor m) =>
 {
     // the snapshot is taken on the refresh timer, but the in-flight list and its elapsed times come straight from
@@ -1408,6 +1442,7 @@ static void AddMonitor<T>(IServiceCollection s) where T : class, IHostedService
 
 /// <summary>Body of POST /api/pair/claim.</summary>
 internal sealed record PairClaim(string? Code);
+internal sealed record NineRouterPasswordRequest(int Port, string? Password);
 
 public partial class Program
 {

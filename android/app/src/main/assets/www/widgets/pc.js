@@ -1,4 +1,4 @@
-import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
+import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, nineRouterQuotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
 import { W } from '../registry.js';
 import { canKillAnywhere, dialEl, every } from './helpers.js';
 
@@ -1916,7 +1916,7 @@ W.topprocs = {
 };
 
 W.quotaring = {
-  needs: ['quotas', 'tick'],
+  needs: ['quotas', 'nine-router', 'tick'],
   create(box, { o }) {
     const prov = o.provider || 'claude', idx = Number(o.limit) || 0;
     const st = Q_STYLE[String(prov).split('@')[0]] || { color: '#94a3b8', logo: '●' };
@@ -1925,9 +1925,30 @@ W.quotaring = {
     box.append(dial, label, sub);
     let last = 0;
     const render = () => {
-      const p = quotaProviders().find((x) => x.id === prov);
-      const l = p?.limits?.[idx];
-      if (!l) { dial.set(0, '—'); label.textContent = `${st.logo} ${p?.name || prov}`; sub.textContent = D.quotas ? tp('No data') : tp('Waiting…'); return; }
+      const routerAccount = String(prov).startsWith('nine-router@')
+        ? D.nineRouter?.accounts?.find((a) => `nine-router@${a.key}` === prov) : null;
+      if (routerAccount && !routerAccount.active) {
+        dial.set(0, '—');
+        label.textContent = `9Router · ${routerAccount.provider} · ${routerAccount.name}`;
+        sub.textContent = tp('Account inactive');
+        return;
+      }
+      const p = [...quotaProviders(), ...nineRouterQuotaProviders()].find((x) => x.id === prov);
+      const l = String(prov).startsWith('nine-router@') && String(o.limit || '').startsWith('9r:')
+        ? p?.limits?.find((window) => window.key === String(o.limit).slice(3)) : p?.limits?.[idx];
+      if (!l) {
+        dial.set(0, '—');
+        label.textContent = p?.name || (String(prov).startsWith('nine-router@') ? '9Router account' : `${st.logo} ${prov}`);
+        sub.textContent = String(prov).startsWith('nine-router@') && D.nineRouter?.status === 'invalid-password'
+          ? tp('9Router rejected the saved password. Check it in Settings › General.')
+          : String(prov).startsWith('nine-router@') && D.nineRouter?.status === 'rate-limited'
+            ? tp('9Router is temporarily limiting login attempts. Wait before trying again.')
+            : String(prov).startsWith('nine-router@') && D.nineRouter?.status === 'login-required'
+              ? tp('9Router login required') : String(prov).startsWith('nine-router@') && D.nineRouter?.status === 'quota-fetch-off'
+            ? tp('Enable live 9Router quotas in Settings › General to show account cards.')
+            : D.quotas || D.nineRouter ? tp('No data') : tp('Waiting…');
+        return;
+      }
       const pace = paceInfo(l);
       dial.style.setProperty('--qc', l.percent >= 95 ? '#ef4444' : l.percent >= 80 ? '#f59e0b' : 'var(--q)');
       dial.set(l.percent, Math.round(l.percent), '%', pace?.elapsed);

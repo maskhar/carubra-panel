@@ -72,7 +72,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .opt-section { margin: 18px 0 10px; padding-top: 12px; border-top: 1px solid var(--line, #e5e7eb); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .field .hint { font-size: 12px; color: var(--muted); }
 #adbFound { overflow-wrap: anywhere; }
-input[type=text], input[type=number], input[type=time], select, textarea {
+input[type=text], input[type=password], input[type=number], input[type=time], select, textarea {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; min-width: 0;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
@@ -1061,23 +1061,33 @@ nav a.on::before { color: var(--accent); }
       </div>
 
       <div class="card" id="nineRouterSettings">
-        <h3>9Router quotas</h3>
-        <p class="hint" style="margin:0 0 12px">Reads the local 9Router account list and quota summaries. No credentials or raw 9Router responses reach the phone.</p>
+        <h3 data-i18n="s.nineRouter.title">9Router quotas</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.nineRouter.hint">Reads local 9Router accounts and quotas. Account names may appear on the paired phone; credentials and raw connection IDs remain on this computer.</p>
         <div class="row" style="margin-bottom:8px">
           <label class="switch"><input type="checkbox" data-bind="nineRouter.enabled" aria-labelledby="nineRouterEnabledLabel"><span></span></label>
-          <span id="nineRouterEnabledLabel">Enable 9Router quota widget</span>
+          <span id="nineRouterEnabledLabel" data-i18n="s.nineRouter.enable">Enable 9Router quota widget</span>
         </div>
         <div class="field" style="max-width:320px">
-          <label for="nineRouterPort">9Router port on this computer</label>
+          <label for="nineRouterPort" data-i18n="s.nineRouter.port">9Router port on this computer</label>
           <input id="nineRouterPort" type="number" min="1" max="65535" data-bind="nineRouter.port" data-type="int" aria-describedby="nineRouterPortHint">
-          <span class="hint" id="nineRouterPortHint">Host is restricted to 127.0.0.1. Default port: 20128.</span>
+          <span class="hint" id="nineRouterPortHint" data-i18n="s.nineRouter.portHint">Host is restricted to 127.0.0.1. Default port: 20128.</span>
         </div>
         <div class="row" style="margin:12px 0 4px">
           <label class="switch"><input type="checkbox" data-bind="nineRouter.fetchQuotas" aria-labelledby="nineRouterFetchLabel"><span></span></label>
-          <span id="nineRouterFetchLabel">Fetch live provider quotas</span>
+          <span id="nineRouterFetchLabel" data-i18n="s.nineRouter.fetch">Fetch live provider quotas</span>
         </div>
-        <p class="hint" style="margin:0 0 10px">Each 9Router usage request may refresh OAuth credentials and update 9Router's database. Off by default; enable only if you accept that effect.</p>
-        <p class="hint" role="status" style="margin-bottom:0">When 9Router login is enabled, this integration currently has no supported password/session entry. A dedicated read-only integration token is the planned authentication method; the 9Router agent API key is not used for dashboard quotas.</p>
+        <p class="hint" style="margin:0 0 10px" data-i18n="s.nineRouter.fetchHint">Usage requests may refresh 9Router OAuth credentials. Off by default.</p>
+        <div class="field" style="max-width:430px;margin-top:16px">
+          <label for="nineRouterPassword" data-i18n="s.nineRouter.password">9Router dashboard password</label>
+          <input id="nineRouterPassword" type="password" autocomplete="current-password" aria-describedby="nineRouterPasswordHint nineRouterCredentialState">
+          <span class="hint" id="nineRouterPasswordHint" data-i18n="s.nineRouter.passwordHint">Saved in Windows Credential Manager for this user. Never included in settings JSON or sent to the phone. Not the agent API key.</span>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" class="btn sm" id="nineRouterPasswordToggle" data-i18n="s.nineRouter.showPassword" aria-pressed="false">Show password</button>
+          <button type="button" class="btn primary" id="nineRouterPasswordSave" disabled data-i18n="s.nineRouter.savePassword">Save password &amp; connect</button>
+          <button type="button" class="btn danger" id="nineRouterPasswordRemove" hidden data-i18n="s.nineRouter.removePassword">Remove saved password</button>
+        </div>
+        <p class="hint" id="nineRouterCredentialState" role="status" aria-live="polite" style="margin-bottom:0"></p>
       </div>
 
       <div class="card">
@@ -1671,7 +1681,8 @@ function widgetSummary(w) {
     case 'shortcuts': return (o.ids?.length ? tcv('{n} keys', { n: o.ids.length }) : tc('all keys')) + ' · ' + tcv('{n} columns', { n: o.columns || 4 });
     case 'worldclock': return (o.zones || d.options[0]?.default || []).map((z) => z.split('=')[0]).join(' · ');
     case 'quotas': case 'codexbar': return (Array.isArray(o.providers) ? o.providers : sharedProviders()).join(' + ');
-    case 'quotaring': return `${choice('provider')} · ${choice('limit').split(' (')[0]}`;
+    case 'quotaring': return String(o.provider || '').startsWith('nine-router@')
+      ? `9Router · ${tc('Quota ring')}` : `${choice('provider')} · ${choice('limit').split(' (')[0]}`;
     case 'analog': return o.label || o.zone || '';
     case 'topprocs': case 'breathe': return choice(w.type === 'topprocs' ? 'sort' : 'pattern');
     case 'gpu': return choice('adapter');
@@ -2406,13 +2417,18 @@ function optionField(w, o, onValChange) {
       }
     case 'select': {
       // the options that depend on this one are drawn again when it changes
-      const drives = widgetDef(w.type)?.options?.some((x) => x.showWhen?.key === o.key);
-      const select = h('select', { onchange: (e) => { set(o.key, e.target.value); if (drives) renderInspector(); } });
+      const drives = (w.type === 'quotaring' && o.key === 'provider') || widgetDef(w.type)?.options?.some((x) => x.showWhen?.key === o.key);
+      const select = h('select', { onchange: (e) => {
+        set(o.key, e.target.value);
+        if (w.type === 'quotaring' && o.key === 'provider') set('limit', '0');
+        if (drives) renderInspector();
+      } });
       const fill = (choices) => {
         const selected = optVal(w, o);
         const seen = new Set(choices.map((c) => c[0]));
         const list = [...choices];
-        if (selected && !seen.has(selected)) list.push([selected, selected]);
+        if (selected && !seen.has(selected)) list.push([selected,
+          String(selected).startsWith('nine-router@') ? '9Router account (unavailable)' : selected]);
         select.replaceChildren(...list.map(([k, l]) => h('option', { value: k, selected: k === selected }, l)));
       };
       // Quota ring: the four shared providers that are switched off in AI quotas are left out (#351); others such as
@@ -2422,7 +2438,10 @@ function optionField(w, o, onValChange) {
       fill(ringOn([...(o.choices || [])]));
       // Quota ring: offer every provider CodexBar / local quotas currently report.
       if (o.key === 'provider' && w.type === 'quotaring') {
-        fetch('/api/quotas').then((r) => r.ok ? r.json() : null).then((data) => {
+        Promise.all([
+          fetch('/api/quotas').then((r) => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/nine-router/quotas').then((r) => r.ok ? r.json() : null).catch(() => null),
+        ]).then(([data, router]) => {
           const seen = new Set((o.choices || []).map((c) => c[0]));
           const merged = [...(o.choices || [])];
           for (const p of (data?.providers || [])) {
@@ -2431,7 +2450,33 @@ function optionField(w, o, onValChange) {
               merged.push([p.id, p.name || p.id]);
             }
           }
+          for (const a of (router?.accounts || [])) {
+            const id = `nine-router@${a.key}`;
+            if (!a.key || (!a.active && id !== optVal(w, o)) || seen.has(id)) continue;
+            seen.add(id);
+            merged.push([id, `9Router · ${a.provider} · ${a.name}${a.active ? '' : ' (inactive)'}`]);
+          }
           fill(ringOn(merged));
+        }).catch(() => {});
+      }
+      if (o.key === 'limit' && w.type === 'quotaring' && String(w.options?.provider || o.default).startsWith('nine-router@')) {
+        fetch('/api/nine-router/quotas').then((r) => r.ok ? r.json() : null).then((data) => {
+          const key = String(w.options?.provider || o.default).slice('nine-router@'.length);
+          const account = (data?.accounts || []).find((a) => a.key === key);
+          const windows = (account?.quotas || []).filter((q) => /^[a-f0-9]{24}$/.test(q.key || ''))
+            .map((q, i) => [`9r:${q.key}`, q.name || `Window ${i + 1}`]);
+          let selected = String(optVal(w, o));
+          if (!selected.startsWith('9r:') && windows.length) {
+            const n = Number(selected);
+            if (Number.isInteger(n) && n >= 0 && n < windows.length) {
+              selected = windows[n][0];
+              set(o.key, selected); // migrate an old positional choice to the selected window's stable key
+            }
+          }
+          if (!windows.some(([id]) => id === selected)) {
+            windows.push([selected, selected.startsWith('9r:') ? 'Quota window unavailable' : 'No quota windows']);
+          }
+          fill(windows);
         }).catch(() => {});
       }
       return field(select);
@@ -4534,6 +4579,9 @@ function applyLanguageUi(langPref) {
   if ($('langSel')) $('langSel').value = I18n.getPref();
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
+  // A revealed password keeps its Hide label when switching languages.
+  $('nineRouterPasswordToggle').textContent = t($('nineRouterPassword').type === 'text'
+    ? 's.nineRouter.hidePassword' : 's.nineRouter.showPassword');
   renderGeneralIndex();
   renderLhmSetup();
   updateStageText();
@@ -4604,6 +4652,7 @@ function bindLanguage() {
     renderCameras();
     renderConsole();
     renderCharge();
+    refreshNineRouterCredential();
     if (typeof queuePreview === 'function') queuePreview();
     changed();
   };
@@ -4669,6 +4718,75 @@ function bindCodexBar() {
     };
   });
 }
+
+async function refreshNineRouterCredential() {
+  const state = $('nineRouterCredentialState');
+  if (!state) return;
+  try {
+    const port = Number($('nineRouterPort').value) || 20128;
+    const response = await fetch(`/api/nine-router/credential?port=${port}`, { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || t('s.nineRouter.statusUnavailable'));
+    $('nineRouterPasswordSave').disabled = !data.supported;
+    $('nineRouterPasswordRemove').hidden = !data.supported || !data.passwordSet;
+    state.textContent = !data.supported ? t('s.nineRouter.windowsOnly')
+      : data.passwordSet ? t('s.nineRouter.passwordSaved') : t('s.nineRouter.passwordNotSaved');
+  } catch (_) {
+    $('nineRouterPasswordSave').disabled = true;
+    $('nineRouterPasswordRemove').hidden = true;
+    state.textContent = t('s.nineRouter.statusUnavailable');
+  }
+}
+
+$('nineRouterPasswordToggle').onclick = () => {
+  const input = $('nineRouterPassword'), shown = input.type === 'text';
+  input.type = shown ? 'password' : 'text';
+  $('nineRouterPasswordToggle').textContent = t(shown ? 's.nineRouter.showPassword' : 's.nineRouter.hidePassword');
+  $('nineRouterPasswordToggle').setAttribute('aria-pressed', String(!shown));
+};
+$('nineRouterPasswordSave').onclick = async () => {
+  const input = $('nineRouterPassword'), password = input.value;
+  if (!password) { input.focus(); $('nineRouterCredentialState').textContent = t('s.nineRouter.enterPassword'); return; }
+  const button = $('nineRouterPasswordSave'), state = $('nineRouterCredentialState');
+  button.disabled = true; button.setAttribute('aria-busy', 'true'); state.textContent = t('s.nineRouter.connecting');
+  try {
+    const port = Number($('nineRouterPort').value) || 20128;
+    const response = await fetch('/api/nine-router/credential', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ port, password }) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || t('s.nineRouter.saveFailed'));
+    const messages = {
+      ready: 's.nineRouter.connected', 'quota-fetch-off': 's.nineRouter.connected',
+      saved: 's.nineRouter.savedNotConnected', disabled: 's.nineRouter.savedNotConnected',
+      'invalid-password': 's.nineRouter.invalidPassword', 'rate-limited': 's.nineRouter.rateLimited',
+      'login-required': 's.nineRouter.loginRequired', unavailable: 's.nineRouter.connectionFailed',
+    };
+    state.textContent = t(messages[data.status] || 's.nineRouter.savedNotConnected');
+  } catch (error) { state.textContent = error.message; }
+  finally {
+    const result = state.textContent;
+    input.value = ''; button.removeAttribute('aria-busy');
+    await refreshNineRouterCredential();
+    state.textContent = result;
+  }
+};
+$('nineRouterPasswordRemove').onclick = async () => {
+  if (!confirm(t('s.nineRouter.confirmRemove'))) return;
+  const button = $('nineRouterPasswordRemove'), state = $('nineRouterCredentialState');
+  button.disabled = true; state.textContent = t('s.nineRouter.removing');
+  try {
+    const port = Number($('nineRouterPort').value) || 20128;
+    const response = await fetch(`/api/nine-router/credential?port=${port}`, { method: 'DELETE' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || t('s.nineRouter.removeFailed'));
+    state.textContent = t('s.nineRouter.removed');
+  } catch (error) { state.textContent = error.message; }
+  finally {
+    const result = state.textContent;
+    await refreshNineRouterCredential();
+    state.textContent = result;
+  }
+};
+$('nineRouterPort').addEventListener('change', refreshNineRouterCredential);
 
 async function searchCity() {
   const q = $('citySearch').value.trim();
@@ -4817,6 +4935,7 @@ async function load() {
   if (window.PhoneBoxI18n) applyLanguageUi(cfg.display?.language || 'auto');
   else localizeCatalog();
   renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderCharge(); bindForm();
+  refreshNineRouterCredential();
   route();
   // the editors fill in the sections and fields they own (feeds, cameras, an action's "enabled", ...), so the
   // baseline is taken after they ran: otherwise a freshly loaded page already counts as unsaved, and Revert can never

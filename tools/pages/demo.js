@@ -803,11 +803,11 @@
       const c = await config();
       if (!c.nineRouter?.enabled) return json({ configured: false, status: 'disabled', accounts: [] });
       return json({ configured: true, status: c.nineRouter.fetchQuotas ? 'ready' : 'quota-fetch-off', updatedAt: now(), accounts: [
-        { provider: 'Codex', name: 'Demo coding account', plan: 'Pro', active: true, quotas: [
-          { name: '5h', remainingPercent: 68, resetsAt: now() + 2 * 3600e3 },
-          { name: 'Weekly', remainingPercent: 42, resetsAt: now() + 3 * 86400e3 }] },
-        { provider: 'Claude', name: 'Demo writing account', plan: 'Max', active: true, quotas: [
-          { name: '5h', remainingPercent: 24, resetsAt: now() + 90 * 60e3 }] },
+        { key: '111111111111111111111111', provider: 'Codex', name: 'Demo coding account', plan: 'Pro', active: true, quotas: [
+          { key: 'aaaaaaaaaaaaaaaaaaaaaaaa', name: '5h', remainingPercent: 68, resetsAt: now() + 2 * 3600e3 },
+          { key: 'bbbbbbbbbbbbbbbbbbbbbbbb', name: 'Weekly', remainingPercent: 42, resetsAt: now() + 3 * 86400e3 }] },
+        { key: '222222222222222222222222', provider: 'Claude', name: 'Demo writing account', plan: 'Max', active: true, quotas: [
+          { key: 'cccccccccccccccccccccccc', name: '5h', remainingPercent: 24, resetsAt: now() + 90 * 60e3 }] },
       ] });
     }
     // made-up recent messages and steps of a Claude Code session (the real ones come from its chat file, and only when switched on)

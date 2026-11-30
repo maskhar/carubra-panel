@@ -782,6 +782,17 @@ export function phoneBattery() {
 }
 
 export function quotaProviders() { return D.quotas?.providers || []; }
+// Keep 9Router's account selectors separate from local Codex/CodexBar provider IDs.
+export function nineRouterQuotaProviders() {
+  if (!cfg.nineRouter?.enabled || D.nineRouter?.status !== 'ready') return [];
+  return (D.nineRouter.accounts || []).filter((a) => a.active && /^[a-f0-9]{24}$/.test(a.key || '')).map((a) => ({
+    id: `nine-router@${a.key}`, name: `9Router · ${a.provider} · ${a.name}`,
+    plan: a.plan || '9Router', updatedAt: D.nineRouter.updatedAt, isNineRouter: true,
+    limits: (a.quotas || []).filter((l) => Number.isFinite(l.remainingPercent)).map((l) => ({
+      key: l.key, label: l.name, percent: 100 - Math.max(0, Math.min(100, l.remainingPercent)), resetsAt: l.resetsAt,
+    })),
+  }));
+}
 // An extra account's card is `claude@<label>`: a widget set to `claude` shows every Claude account, or it names one.
 export const quotaWanted = (want, id) => want.includes(id) || want.includes(String(id).split('@')[0]);
 export const ALL_PROVIDERS = ['claude', 'codex', 'antigravity', 'grok'];
@@ -1108,7 +1119,7 @@ export const mediaHtml = () => `
     <span data-i18n="panel.offlineHelp">${t('panel.offlineHelp')}</span></div>`;
 
 // ---------------------------------------------------------------- quotas
-export const Q_STYLE = { antigravity: { color: '#38bdf8', logo: '✦' }, claude: { color: '#d97757', logo: '✳' }, codex: { color: '#e5e7eb', logo: '◎' }, cursor: { color: '#67e8f9', logo: '◆' }, grok: { color: '#f8fafc', logo: '✶' } };
+export const Q_STYLE = { antigravity: { color: '#38bdf8', logo: '✦' }, claude: { color: '#d97757', logo: '✳' }, codex: { color: '#e5e7eb', logo: '◎' }, cursor: { color: '#67e8f9', logo: '◆' }, grok: { color: '#f8fafc', logo: '✶' }, 'nine-router': { color: '#38bdf8', logo: '◉' } };
 
 export function fmtReset(ts) {
   if (!ts) return '';
