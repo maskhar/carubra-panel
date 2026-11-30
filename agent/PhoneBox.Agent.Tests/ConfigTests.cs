@@ -6,6 +6,19 @@ using Xunit;
 /// <summary>Config normalization: templates, the pre-0.6.2 page migration, grid limits, ids and what the phone sees.</summary>
 public class ConfigTests
 {
+    [Theory]
+    [InlineData("{}", false, 20128)]
+    [InlineData("{\"nineRouter\":{\"enabled\":true,\"port\":20129}}", true, 20129)]
+    [InlineData("{\"nineRouter\":{\"enabled\":true,\"port\":0}}", true, 20128)]
+    [InlineData("{\"nineRouter\":{\"port\":65536}}", false, 20128)]
+    public void NineRouterSettingsStayLocalAndNormalizePort(string json, bool enabled, int port)
+    {
+        var config = Load(json);
+        Assert.Equal(enabled, config.NineRouter.Enabled);
+        Assert.Equal(port, config.NineRouter.Port);
+        Assert.DoesNotContain("nineRouter", JsonSerializer.Serialize(config.ToPublic(), ConfigStore.WriteOpts));
+    }
+
     [Fact]
     public void NullOrMissingSteamApiKeyKeepsStoredKeyButEmptyCanClearIt()
     {

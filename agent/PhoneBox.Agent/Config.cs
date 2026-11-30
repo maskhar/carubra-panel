@@ -11,6 +11,8 @@ public sealed class AgentConfig
     internal const int DefaultLibreHardwareMonitorPort = 8085;
 
     public CodexBarConfig CodexBar { get; set; } = new();
+    /// <summary>Local 9Router quota integration settings; never sent to the phone.</summary>
+    public NineRouterConfig NineRouter { get; set; } = new();
     public ControlDeckConfig Controls { get; set; } = new();
     public string? DeviceSerial { get; set; }
     public string[] IgnoredDeviceSerials { get; set; } = [];
@@ -1004,6 +1006,8 @@ public sealed partial class ConfigStore(string path)
         c.CodexBar.Providers = (c.CodexBar.Providers ?? []).Where(p => p is "claude" or "codex" or "antigravity" or "grok").Distinct().ToArray();
         c.CodexBar.PageSize = Math.Clamp(c.CodexBar.PageSize, 0, 6);
         c.CodexBar.RotateInterval = Math.Clamp(c.CodexBar.RotateInterval, 2, 300);
+        c.NineRouter ??= new();
+        if (c.NineRouter.Port is < 1 or > 65535) c.NineRouter.Port = 20128;
         c.Night ??= new();
         c.Controls ??= new();
         c.Controls.Actions ??= [];
@@ -1579,6 +1583,13 @@ internal sealed class LlamaSwapRefreshJsonConverter : JsonConverter<int>
     }
 
     public override void Write(Utf8JsonWriter writer, int value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+}
+
+public sealed class NineRouterConfig
+{
+    public bool Enabled { get; set; }
+    /// <summary>Port on this computer; host is always loopback.</summary>
+    public int Port { get; set; } = 20128;
 }
 
 public sealed class CodexBarConfig

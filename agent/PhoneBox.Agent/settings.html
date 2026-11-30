@@ -1060,6 +1060,21 @@ nav a.on::before { color: var(--accent); }
         </div>
       </div>
 
+      <div class="card" id="nineRouterSettings">
+        <h3>9Router quotas</h3>
+        <p class="hint" style="margin:0 0 12px">Prepare a local 9Router connection for a future PhoneBox widget. No credentials are requested or sent to the phone.</p>
+        <div class="row" style="margin-bottom:8px">
+          <label class="switch"><input type="checkbox" data-bind="nineRouter.enabled" aria-labelledby="nineRouterEnabledLabel"><span></span></label>
+          <span id="nineRouterEnabledLabel">Enable 9Router integration (configuration only)</span>
+        </div>
+        <div class="field" style="max-width:320px">
+          <label for="nineRouterPort">9Router port on this computer</label>
+          <input id="nineRouterPort" type="number" min="1" max="65535" data-bind="nineRouter.port" data-type="int" aria-describedby="nineRouterPortHint">
+          <span class="hint" id="nineRouterPortHint">Host is restricted to 127.0.0.1. Default port: 20128.</span>
+        </div>
+        <p class="hint" role="status" style="margin-bottom:0">Not connected yet: saving these settings does not fetch quotas or add a widget. If 9Router login is enabled again, the integration will need separate authentication.</p>
+      </div>
+
       <div class="card">
         <h3 data-i18n="s.conn.title">Phone connection</h3>
         <div class="grid2">
