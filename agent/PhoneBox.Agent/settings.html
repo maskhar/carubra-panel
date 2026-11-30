@@ -47,6 +47,18 @@ nav { position: sticky; top: 76px; align-self: start; display: flex; flex-direct
 nav a { padding: 8px 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
 nav a:hover { background: var(--panel-2); }
 nav a.on { background: var(--panel); box-shadow: var(--shadow); font-weight: 600; border: 1px solid var(--line); }
+nav a:focus-visible, .general-index a:focus-visible, .general-index input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.general-layout { display: grid; grid-template-columns: minmax(190px, 230px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.general-index { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.general-index input { width: 100%; margin-bottom: 10px; }
+.general-index-list { display: grid; gap: 3px; }
+.general-index a { display: block; min-height: 36px; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; line-height: 1.35; }
+.general-index a:hover { background: var(--panel-2); }
+.general-index a.on { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--text); font-weight: 650; box-shadow: inset 3px 0 var(--accent); }
+.general-cards { min-width: 0; }
+.general-cards > .card, .general-anchor { scroll-margin-top: 78px; }
+.general-anchor { display: block; height: 0; }
+.general-anchor:target + .card { border-color: var(--accent); }
 section { display: none; }
 section.on { display: block; }
 h2 { font-size: 20px; margin: 0 0 4px; }
@@ -470,6 +482,11 @@ nav a.on::before { color: var(--accent); }
   .seg button { min-height: 40px; } .ptab { min-height: 44px; } .rule .day { min-height: 36px; padding: 4px 10px; }
   .emojis button { width: 40px; height: 40px; } .stack-btn-sm { min-width: 36px; min-height: 36px; }
 }
+@media (max-width: 1050px) {
+  .general-layout { grid-template-columns: 1fr; }
+  .general-index { position: static; max-height: 250px; }
+  .general-index-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
 @media (max-width: 800px) {
   nav a { flex: none; min-height: 44px; display: flex; align-items: center; white-space: nowrap; }
   header { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
@@ -584,10 +601,15 @@ nav a.on::before { color: var(--accent); }
 
     <section id="general">
       <h2 data-i18n="s.nav.general">General</h2>
+      <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
+      <div class="general-layout">
+        <aside class="general-index" id="generalMenu">
+          <input id="generalSearch" type="search" autocomplete="off">
+          <div class="general-index-list" id="generalIndex"></div>
+        </aside>
+        <div class="general-cards" id="generalCards">
       <div class="card" id="appearanceSettings"></div>
       <div class="card" id="controlSettings"></div>
-      <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
-
       <div class="card">
         <h3 data-i18n="s.weather.title">Weather</h3>
         <div class="field">
@@ -1082,6 +1104,8 @@ nav a.on::before { color: var(--accent); }
         <p class="hint" style="margin:0 0 12px"><span data-i18n="s.upd.checksBefore">Checks</span> <span id="updRepo"></span> <span data-i18n="s.upd.checksAfter">on GitHub every 6 hours. The phone app is installed over USB without a prompt on the phone; the agent replaces its own files and restarts.</span></p>
         <dl id="updInfo"></dl>
         <div class="row" style="margin-top:12px"><button class="btn" id="updCheck" data-i18n="s.updates.check">Check now</button><button class="btn primary" id="updApply" hidden data-i18n="s.updates.apply">Update now</button><span class="hint" id="updState"></span></div>
+      </div>
+        </div>
       </div>
     </section>
 
@@ -4490,6 +4514,7 @@ function applyLanguageUi(langPref) {
   if ($('langSel')) $('langSel').value = I18n.getPref();
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
+  renderGeneralIndex();
   renderLhmSetup();
   updateStageText();
   $('chargeRangeAnd').textContent = tc('and');
@@ -4497,6 +4522,47 @@ function applyLanguageUi(langPref) {
   document.querySelector('[data-bind="adbPath"]').placeholder = tc('auto-detected');
   fitLeads(); // translated intros can be shorter or longer than the old text
 }
+
+function renderGeneralIndex() {
+  const list = $('generalIndex');
+  if (!list) return;
+  const cards = [...$('generalCards').querySelectorAll(':scope > .card')];
+  const entries = cards.map((card) => {
+    const heading = card.querySelector('h3');
+    if (!heading) return null;
+    const key = heading.dataset.i18n?.replace(/^s\./, '').replace(/\.title$/, '');
+    const slug = key || heading.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 'setting');
+    const anchorId = `general-${slug}`;
+    if (!card.previousElementSibling?.classList.contains('general-anchor') || card.previousElementSibling.id !== anchorId) {
+      const anchor = h('span', { class: 'general-anchor', id: anchorId, 'aria-hidden': 'true' });
+      card.before(anchor);
+    }
+    return { card, anchorId, title: heading.textContent.trim() };
+  }).filter(Boolean);
+  const placeholder = t('s.weather.searchBtn') + ' · ' + t('s.nav.general');
+  $('generalSearch').placeholder = placeholder;
+  $('generalSearch').setAttribute('aria-label', placeholder);
+  const needle = $('generalSearch').value.trim().toLocaleLowerCase();
+  list.replaceChildren(...entries.filter(({ title }) => !needle || title.toLocaleLowerCase().includes(needle))
+    .map(({ anchorId, title }) => h('a', { href: `#${anchorId}`, title }, title)));
+}
+
+function navigateGeneralSetting(id) {
+  const target = id ? document.getElementById(id) : null;
+  if (!target) return;
+  const card = target.classList.contains('general-anchor') ? target.nextElementSibling : target;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.general-index a').forEach((link) => link.classList.toggle('on', link.hash === '#' + id));
+}
+
+$('generalSearch').addEventListener('input', renderGeneralIndex);
+$('generalIndex').addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#general-"]');
+  if (!link) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+  route();
+});
 
 function bindLanguage() {
   const I18n = window.PhoneBoxI18n;
@@ -4731,6 +4797,7 @@ async function load() {
   if (window.PhoneBoxI18n) applyLanguageUi(cfg.display?.language || 'auto');
   else localizeCatalog();
   renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderCharge(); bindForm();
+  route();
   // the editors fill in the sections and fields they own (feeds, cameras, an action's "enabled", ...), so the
   // baseline is taken after they ran: otherwise a freshly loaded page already counts as unsaved, and Revert can never
   // get back to a clean state
@@ -4973,13 +5040,17 @@ function fitLeads() {
 window.addEventListener('resize', fitLeads);
 
 function route() {
-  const id = (location.hash || '#pages').slice(1);
+  const hash = (location.hash || '#pages').slice(1);
+  const legacyId = hash === 'appearanceSettings' || hash === 'controlSettings';
+  const id = legacyId || hash.startsWith('general-') ? 'general' : hash;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === id));
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
   if (id === 'webhooks') loadPushed();
+  if (id === 'general') navigateGeneralSetting(legacyId ? hash : id === hash ? null : hash);
   fitLeads();
 }
 window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
 route();
 applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
 fitLeads();

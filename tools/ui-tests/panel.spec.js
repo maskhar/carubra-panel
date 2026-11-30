@@ -573,6 +573,26 @@ test('the settings page loads and its sections open', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('General settings can be searched and opened directly from its sticky menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/settings/#general');
+  await expect.poll(() => page.locator('#generalIndex a').count()).toBeGreaterThan(25);
+  await page.locator('#generalSearch').fill('wi-fi');
+  const result = page.locator('#generalIndex a');
+  await expect(result).toHaveCount(1);
+  await expect(result).toHaveText('Wi-Fi & Tailscale');
+  await result.click();
+  await expect(page).toHaveURL(/#general-wifi$/);
+  await expect(page.locator('section.on')).toHaveAttribute('id', 'general');
+  await expect(page.locator('#general-wifi + .card h3')).toHaveText('Wi-Fi & Tailscale');
+  await expect(result).toHaveClass(/\bon\b/);
+  await page.reload();
+  await expect(page.locator('section.on')).toHaveAttribute('id', 'general');
+  await expect(page.locator('#generalIndex a[href="#general-wifi"]')).toHaveClass(/\bon\b/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#generalIndex a[href="#general-wifi"]')).toBeVisible();
+});
+
 test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 860 });
