@@ -669,6 +669,54 @@ W.quotas = {
   },
 };
 
+W['nine-router'] = {
+  needs: ['nine-router'],
+  create(box) {
+    const list = h('div', 'nr-list', h('div', 'empty', tp('Waiting for 9Router…')));
+    box.append(list);
+    const pct = (n) => n == null ? '—' : `${Math.round(n)}%`;
+    const reset = (ms) => {
+      if (!ms) return 'Reset time unavailable';
+      const remaining = ms - Date.now();
+      if (remaining <= 0) return 'Reset due';
+      const hours = Math.floor(remaining / 3600000), days = Math.floor(hours / 24);
+      return days ? `Resets in ${days}d ${hours % 24}h` : hours ? `Resets in ${hours}h` : `Resets in ${Math.max(1, Math.floor(remaining / 60000))}m`;
+    };
+    return { update(kind) {
+      if (kind !== 'nine-router') return;
+      const data = D.nineRouter;
+      if (!data || data.status === 'disabled') { list.replaceChildren(h('div', 'empty', tp('Enable 9Router quotas in Settings › General.'))); return; }
+      if (data.status !== 'ready' && data.status !== 'quota-fetch-off') {
+        const message = data.status === 'login-required' ? '9Router login required. Configure supported integration access in PhoneBox Settings.'
+          : data.status === 'unavailable' ? '9Router is offline or unavailable.' : '9Router returned an unsupported response.';
+        list.replaceChildren(h('div', 'empty', tp(message))); return;
+      }
+      if (!data.accounts?.length) { list.replaceChildren(h('div', 'empty', tp('No 9Router provider accounts found.'))); return; }
+      list.replaceChildren(...data.accounts.map((account) => {
+        const card = h('article', 'nr-account');
+        const heading = h('div', 'nr-head', h('strong', null, account.name || account.provider), h('span', 'nr-provider', account.provider));
+        if (!account.active) heading.append(h('span', 'nr-inactive', tp('Inactive')));
+        if (account.plan) heading.append(h('span', 'nr-plan', account.plan));
+        card.append(heading);
+        if (data.status === 'quota-fetch-off') card.append(h('div', 'empty nr-muted', tp('Live quota fetching is off. Enable it in PhoneBox Settings to request provider usage.')));
+        else if (account.quotas?.length) card.append(h('div', 'nr-windows', ...account.quotas.map((quota) => {
+          const value = quota.remainingPercent;
+          const row = h('div', 'nr-window');
+          const label = h('div', 'nr-label', h('span', null, quota.name), h('strong', null, pct(value)));
+          const bar = h('div', 'nr-track'), fill = h('i', 'nr-fill');
+          fill.style.width = `${Math.max(0, Math.min(100, value ?? 0))}%`;
+          if (value <= 10) fill.classList.add('critical'); else if (value <= 25) fill.classList.add('warning');
+          bar.append(fill);
+          row.append(label, bar, h('small', null, reset(quota.resetsAt)));
+          return row;
+        })));
+        else card.append(h('div', 'empty nr-muted', tp('No quota windows available.')));
+        return card;
+      }));
+    } };
+  },
+};
+
 W.codexbar = W.quotas;
 
 W.sessions = {

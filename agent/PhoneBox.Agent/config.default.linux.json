@@ -41,7 +41,7 @@
   "antigravity": { "sessions": false, "shareSessionTitles": false },
   // Live Codex quotas read through the Codex CLI (off by default; Settings › General › AI quotas & CodexBar)
   "codexBar": { "codexLiveQuota": false },
-  "nineRouter": { "enabled": false, "port": 20128 },
+  "nineRouter": { "enabled": false, "fetchQuotas": false, "port": 20128 },
   // llama-swap (the local LLM router) stats on the phone: its address (empty = off) and the poll interval in seconds
   "llamaSwap": { "url": "", "refreshSeconds": 60 },
   // Corsair headsets, mice and keyboards on the Device batteries widget (Windows; off by default): the agent asks

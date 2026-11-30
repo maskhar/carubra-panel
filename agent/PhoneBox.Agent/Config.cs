@@ -117,6 +117,7 @@ public sealed class AgentConfig
     {
         weather = Weather,
         codexBar = CodexBar,
+        nineRouter = new { NineRouter.Enabled, NineRouter.FetchQuotas },
         night = Night,
         display = Display.ForPhone(standbyForPhone && DeviceSerial is { Length: > 0 } serial && UsesUsbDevice(serial)),
         // this device's own home page (Settings › Phones), when it has one among the pages it shows
@@ -1588,6 +1589,8 @@ internal sealed class LlamaSwapRefreshJsonConverter : JsonConverter<int>
 public sealed class NineRouterConfig
 {
     public bool Enabled { get; set; }
+    /// <summary>Quota requests can refresh 9Router provider credentials; require separate consent.</summary>
+    public bool FetchQuotas { get; set; }
     /// <summary>Port on this computer; host is always loopback.</summary>
     public int Port { get; set; } = 20128;
 }

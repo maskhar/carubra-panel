@@ -273,6 +273,15 @@ shows it.
 
 ## Connections made only when you use a feature
 
+9Router quotas: off by default. After enabling Settings › General › 9Router quotas and adding its widget,
+the Windows agent asks `http://127.0.0.1:<configured port>/api/providers/client` at most once every two minutes
+while the phone requests it, cached for ten minutes after success (30 seconds after errors). A separate **Fetch live provider quotas** switch permits up to 30 requests to
+`/api/usage/{connectionId}` per refresh; 9Router may contact upstream providers, refresh OAuth credentials, and
+update its own database during these GETs. The agent sends no authentication header, cookie, or password, follows
+no redirects and uses no system proxy. If 9Router requires login it returns a login-required state; no password
+is attempted. The paired phone receives only account/provider names, plan, active flag, remaining percentages and
+reset times; no connection IDs or raw API results. Turn either switch off to stop these requests.
+
 | Feature | Where | What is sent |
 |---|---|---|
 | iPhone USB connection | The local usbmuxd service (`127.0.0.1:27015` on Windows, `/var/run/usbmuxd` or `/run/usbmuxd` on macOS and Linux), while the agent’s Wi-Fi & Tailscale listener is enabled. Turn it off in the agent settings and restart the agent to stop connections | Device discovery and a connection request for a USB device’s local relay. The response to the iPhone’s fresh challenge uses the existing pairing key. The service relays encrypted HTTPS between the agent and the paired iPhone |

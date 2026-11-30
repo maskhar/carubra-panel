@@ -16,7 +16,9 @@ public class ConfigTests
         var config = Load(json);
         Assert.Equal(enabled, config.NineRouter.Enabled);
         Assert.Equal(port, config.NineRouter.Port);
-        Assert.DoesNotContain("nineRouter", JsonSerializer.Serialize(config.ToPublic(), ConfigStore.WriteOpts));
+        var phone = JsonSerializer.Serialize(config.ToPublic(), ConfigStore.WriteOpts);
+        Assert.Contains("nineRouter", phone);
+        Assert.DoesNotContain("20129", phone); // even the loopback port stays on the computer
     }
 
     [Fact]
@@ -669,6 +671,8 @@ public class LanTests
     [InlineData("/api/lyrics", true)]
     [InlineData("/api/lyrics/search", false)]
     [InlineData("/api/llamaswap", true)]
+    [InlineData("/api/nine-router/quotas", true)]
+    [InlineData("/api/nine-router/quotas/secret", false)]
     [InlineData("/api/push/temperature", true)]
     [InlineData("/api/settings", false)]
     [InlineData("/api/pair", false)]

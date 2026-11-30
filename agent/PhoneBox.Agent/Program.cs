@@ -121,6 +121,7 @@ if (OperatingSystem.IsMacOS())
 if (OperatingSystem.IsLinux()) builder.Services.AddHostedService<SessionEnvironment>();
 #endif
 builder.Services.AddSingleton<CommandRunner>();
+builder.Services.AddSingleton<NineRouterQuotas>();
 builder.Services.AddSingleton<ApprovalStore>();
 builder.Services.AddSingleton<HomeAssistant>();
 builder.Services.AddSingleton<AppConsole>();
@@ -1270,6 +1271,8 @@ app.MapPost("/api/volume", (int? level, string? op, AudioControl audio) =>
 });
 
 app.MapGet("/api/quotas", (QuotaMonitor q) => Results.Json(new { providers = q.Snapshot(), overview = q.Overview() }));
+app.MapGet("/api/nine-router/quotas", async (NineRouterQuotas q, HttpContext ctx) =>
+    Results.Json(await q.ReadAsync(ctx.RequestAborted)));
 app.MapGet("/api/llamaswap", (LlamaSwapMonitor m) =>
 {
     // the snapshot is taken on the refresh timer, but the in-flight list and its elapsed times come straight from

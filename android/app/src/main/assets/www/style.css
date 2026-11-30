@@ -571,6 +571,24 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 .disks { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; }
 
 /* ---------- AI quotas ---------- */
+.w-nine-router { display: flex; flex-direction: column; min-height: 0; }
+.nr-list { min-height: 0; flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 2px; }
+.nr-account { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; }
+.nr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; min-width: 0; }
+.nr-head strong { font-size: 15px; overflow-wrap: anywhere; }
+.nr-provider, .nr-inactive, .nr-plan { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.nr-inactive { color: #fbbf24; }
+.nr-windows { display: grid; gap: 10px; margin-top: 10px; }
+.nr-window { display: grid; gap: 4px; min-width: 0; }
+.nr-label { display: flex; gap: 10px; justify-content: space-between; font-size: 12px; }
+.nr-label span { overflow-wrap: anywhere; }
+.nr-label strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nr-window small { color: var(--muted); font-size: 11px; }
+.nr-track { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.nr-fill { display: block; height: 100%; background: #2dd4bf; border-radius: inherit; }
+.nr-fill.warning { background: #fbbf24; }
+.nr-fill.critical { background: #f87171; }
+.nr-muted { margin-top: 10px; font-size: 12px; text-align: start; }
 .w-quotas { background: none; border: 0; }
 .q-grid { height: 100%; display: flex; gap: 10px; }
 .q-card {
