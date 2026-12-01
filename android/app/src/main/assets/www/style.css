@@ -572,6 +572,37 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 
 /* ---------- AI quotas ---------- */
 .w-nine-router { display: flex; flex-direction: column; min-height: 0; }
+.w-nine-router-usage { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px; }
+.nru-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.nru-head strong { color: var(--text); font-size: 14px; }
+.nru-head > span { overflow-wrap: anywhere; }
+.nru-body { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; }
+.nru-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 8px; align-content: start; }
+.nru-stat { display: grid; gap: 4px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.nru-stat span, .nru-metric, .nru-group small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.nru-stat strong { font-size: clamp(15px, 2.8cqw, 23px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.nru-empty { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+.nru-empty p { margin: 0; }
+.nru-retry { min-width: 48px; min-height: 48px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--card-hi); color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation; }
+.nru-retry:focus-visible, .nru-details summary:focus-visible { outline: 2px solid var(--cpu); outline-offset: 2px; }
+.nru-retry:disabled { opacity: .55; cursor: wait; }
+.nru-metric { margin: 2px 0 6px; }
+.nru-plot { min-height: 72px; }
+.nru-plot svg { display: block; width: 100%; height: clamp(72px, 20cqh, 136px); overflow: visible; color: var(--cpu); }
+.nru-axis { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+.nru-axis span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nru-details { margin-top: 8px; font-size: 12px; }
+.nru-details summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--muted); }
+.nru-rows { display: grid; gap: 7px; align-content: start; }
+.nru-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; }
+.nru-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.nru-row > :last-child { flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nru-group, .nru-request { display: grid; gap: 4px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.nru-group small { line-height: 1.4; }
+.nru-track { height: 5px; overflow: hidden; border-radius: 9px; background: var(--line); }
+.nru-track i { display: block; height: 100%; border-radius: inherit; background: var(--cpu); }
+.nru-request .nru-row:first-child strong { min-width: 0; overflow-wrap: anywhere; }
+.nru-row.secondary { color: var(--muted); font-size: 11px; }
 .nr-list { min-height: 0; flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 2px; }
 .nr-account { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; }
 .nr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; min-width: 0; }

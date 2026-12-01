@@ -704,7 +704,8 @@
       's.claude.timeout': 'Seconds to answer before the terminal takes over',
       's.quotas.title': 'AI quotas & CodexBar',
       's.nineRouter.title': '9Router quotas',
-      's.nineRouter.hint': 'Reads local 9Router accounts and quotas. Account names may appear on the paired phone; credentials and raw connection IDs remain on this computer.',
+      's.nineRouter.hint': 'Reads local 9Router accounts, quotas and aggregate usage history. Add 9Router usage widgets under Pages for separate summary, trend, breakdown and recent-request sections. Account names may appear on the paired phone; credentials and raw connection IDs remain on this computer.',
+      's.nineRouter.usageHint': 'Aggregate usage history works with the integration enabled, independently of live quota fetching. Requests, tokens and estimated cost are historical counts, not remaining quota. No request or response bodies are forwarded to the phone.',
       's.nineRouter.enable': 'Enable 9Router quota widget',
       's.nineRouter.port': '9Router port on this computer',
       's.nineRouter.portHint': 'Host is restricted to 127.0.0.1. Default port: 20128.',
@@ -11012,7 +11013,8 @@
       's.appearance.hidePreview': 'Ẩn xem trước giao diện trực tiếp',
       's.appearance.reset': 'Đặt lại về giao diện được kế thừa',
       's.nineRouter.title': 'Hạn mức 9Router',
-      's.nineRouter.hint': 'Đọc tài khoản và hạn mức 9Router cục bộ. Tên tài khoản có thể xuất hiện trên điện thoại đã ghép nối; thông tin đăng nhập và ID kết nối gốc chỉ ở máy tính này.',
+      's.nineRouter.hint': 'Đọc tài khoản, hạn mức và lịch sử sử dụng tổng hợp từ 9Router cục bộ. Thêm widget sử dụng 9Router trong mục Trang để xem riêng phần tóm tắt, xu hướng, phân tích và yêu cầu gần đây. Tên tài khoản có thể xuất hiện trên điện thoại đã ghép nối; thông tin đăng nhập và ID kết nối gốc chỉ ở máy tính này.',
+      's.nineRouter.usageHint': 'Lịch sử sử dụng tổng hợp hoạt động khi bật tích hợp, độc lập với việc lấy hạn mức trực tiếp. Số yêu cầu, token và chi phí ước tính là số liệu lịch sử, không phải hạn mức còn lại. Nội dung yêu cầu hoặc phản hồi không được gửi đến điện thoại.',
       's.nineRouter.enable': 'Bật widget hạn mức 9Router',
       's.nineRouter.port': 'Cổng 9Router trên máy tính này',
       's.nineRouter.portHint': 'Máy chủ bị giới hạn ở 127.0.0.1. Cổng mặc định: 20128.',
@@ -11807,6 +11809,8 @@
       'Time': 'Thời gian',
       '9Router quotas': 'Hạn mức 9Router',
       'Quota summaries for 9Router provider accounts on this computer. Enable integration and live quota fetch in Settings › General.': 'Tóm tắt hạn mức của các tài khoản 9Router trên máy tính này. Bật tích hợp và lấy hạn mức trực tiếp tại Cài đặt › Chung.',
+      '9Router usage': 'Sử dụng 9Router',
+      'Local 9Router request and token history. Add separate widgets for summary, trend, breakdown and recent requests; no quota percentage.': 'Lịch sử yêu cầu và token 9Router cục bộ. Thêm widget riêng cho tóm tắt, xu hướng, phân tích và yêu cầu gần đây; không hiển thị phần trăm hạn mức.',
       'Personal': 'Cá nhân',
       'Weather & sky': 'Thời tiết & bầu trời',
       'Computer': 'Máy tính',
@@ -13338,6 +13342,10 @@
       'Overview': 'Resumo',
       'Estimated spend': 'Gasto estimado',
       'Recorded tokens': 'Tokens registrados',
+      'Try again': 'Tentar novamente',
+      'Show exact values': 'Mostrar valores exatos',
+      'Input tokens': 'Tokens de entrada',
+      'Output tokens': 'Tokens de saída',
       'Quota data is unavailable for the selected providers': 'Não há dados de cota para os provedores escolhidos',
       'No quota providers enabled': 'Nenhum provedor de cota ativado',
       '{n}% left': 'restam {n}%',
@@ -14123,6 +14131,18 @@
     if (data.catalog) CATALOG[lang] = { ...CATALOG[lang], ...data.catalog };
     if (data.panel) PANEL[lang] = { ...PANEL[lang], ...data.panel };
   }
+  // Request history differs from quota percentages; keep its controls and states explicit in Indonesian.
+  CATALOG.id = { ...CATALOG.id,
+    '9Router usage': 'Penggunaan 9Router',
+    'Local 9Router request and token history. Add separate widgets for summary, trend, breakdown and recent requests; no quota percentage.': 'Riwayat permintaan dan token 9Router lokal. Tambahkan widget terpisah untuk ringkasan, tren, rincian, dan permintaan terbaru; bukan persentase kuota.',
+    'Usage section': 'Bagian penggunaan', 'Summary': 'Ringkasan', 'Trend': 'Tren', 'Breakdown': 'Rincian',
+    'Recent requests': 'Permintaan terbaru', 'Period': 'Periode', 'Today': 'Hari ini',
+    'Last 24 hours': '24 jam terakhir', 'Last 7 days': '7 hari terakhir', 'Last 30 days': '30 hari terakhir',
+    'Last 60 days': '60 hari terakhir', 'All time': 'Semua waktu', 'Trend metric': 'Metrik tren',
+    'Requests': 'Permintaan', 'Tokens': 'Token', 'Estimated cost (USD)': 'Perkiraan biaya (USD)',
+    'Breakdown by': 'Rincian menurut', 'Provider': 'Penyedia', 'Model': 'Model', 'Account': 'Akun',
+    'API key label': 'Label API key', 'Endpoint': 'Endpoint',
+  };
   // Localized 9Router settings and widget metadata. No login secrets enter language bundles.
   const NINE_ROUTER_TRANSLATIONS = {
     "tr": {
@@ -14698,7 +14718,8 @@
     "id": {
       strings: {
         "s.nineRouter.title": "Kuota 9Router",
-        "s.nineRouter.hint": "Membaca akun dan kuota 9Router lokal. Nama akun dapat tampil di ponsel yang terhubung; kredensial dan ID koneksi asli tetap di komputer ini.",
+        "s.nineRouter.hint": "Membaca akun, kuota, dan riwayat penggunaan agregat 9Router lokal. Tambahkan widget Penggunaan 9Router di bagian Halaman untuk ringkasan, tren, rincian, atau permintaan terbaru secara terpisah. Nama akun dapat tampil di ponsel yang terhubung; kredensial dan ID koneksi asli tetap di komputer ini.",
+        "s.nineRouter.usageHint": "Riwayat penggunaan agregat berjalan saat integrasi aktif, terpisah dari pengambilan kuota langsung. Jumlah permintaan, token, dan biaya adalah data historis, bukan sisa kuota. Isi permintaan dan respons tidak dikirim ke ponsel.",
         "s.nineRouter.enable": "Aktifkan widget kuota 9Router",
         "s.nineRouter.port": "Port 9Router di komputer ini",
         "s.nineRouter.portHint": "Host dibatasi ke 127.0.0.1. Port bawaan: 20128.",
@@ -14966,6 +14987,100 @@
     STRINGS[lang] = { ...STRINGS[lang], ...data.strings };
     CATALOG[lang] = { ...CATALOG[lang], ...data.catalog };
   }
+  const NINE_ROUTER_USAGE_HINTS = {
+    tr: 'Toplu kullanım geçmişi, canlı kota alımından bağımsız olarak entegrasyon açıkken çalışır. İstek, token ve tahmini maliyet sayıları geçmişe aittir; kalan kota değildir. İstek ve yanıt içerikleri telefona gönderilmez.',
+    de: 'Der aggregierte Nutzungsverlauf funktioniert bei aktivierter Integration unabhängig vom Live-Kontingentabruf. Anfragen, Token und geschätzte Kosten sind historische Werte, keine verbleibenden Kontingente. Anfragen und Antworten werden nicht an das Telefon gesendet.',
+    fr: 'L’historique d’utilisation agrégé fonctionne lorsque l’intégration est activée, indépendamment de la récupération des quotas en direct. Les requêtes, les jetons et le coût estimé sont des données historiques, pas le quota restant. Le contenu des requêtes et des réponses n’est pas envoyé au téléphone.',
+    es: 'El historial de uso agregado funciona con la integración activada, independientemente de la consulta de cuotas en vivo. Las solicitudes, los tokens y el costo estimado son datos históricos, no la cuota restante. El contenido de solicitudes y respuestas no se envía al teléfono.',
+    it: 'La cronologia di utilizzo aggregata funziona con l’integrazione attiva, indipendentemente dal recupero delle quote in tempo reale. Richieste, token e costo stimato sono dati storici, non quote rimanenti. Il contenuto di richieste e risposte non viene inviato al telefono.',
+    pt: 'O histórico de uso agregado funciona com a integração ativada, independentemente da consulta de cotas em tempo real. Solicitações, tokens e custo estimado são dados históricos, não cotas restantes. O conteúdo das solicitações e respostas não é enviado ao telefone.',
+    'pt-BR': 'O histórico de uso agregado funciona com a integração ativada, independentemente da consulta de cotas em tempo real. Solicitações, tokens e custo estimado são dados históricos, não cotas restantes. O conteúdo das solicitações e respostas não é enviado ao celular.',
+    ro: 'Istoricul agregat de utilizare funcționează când integrarea este activată, independent de preluarea cotelor în timp real. Cererile, tokenurile și costul estimat sunt date istorice, nu cote rămase. Conținutul cererilor și răspunsurilor nu este trimis pe telefon.',
+    nl: 'De geaggregeerde gebruiksgeschiedenis werkt wanneer de integratie is ingeschakeld, onafhankelijk van het ophalen van live quota. Verzoeken, tokens en geschatte kosten zijn historische gegevens, geen resterende quota. Verzoek- en antwoordinhoud wordt niet naar de telefoon verzonden.',
+    pl: 'Zagregowana historia użycia działa po włączeniu integracji, niezależnie od pobierania bieżących limitów. Żądania, tokeny i szacowany koszt to dane historyczne, a nie pozostały limit. Treść żądań i odpowiedzi nie jest wysyłana na telefon.',
+    ru: 'Сводная история использования работает при включённой интеграции независимо от получения текущих лимитов. Запросы, токены и примерная стоимость — исторические данные, а не остаток лимита. Содержимое запросов и ответов не отправляется на телефон.',
+    el: 'Το συγκεντρωτικό ιστορικό χρήσης λειτουργεί όταν είναι ενεργή η ενσωμάτωση, ανεξάρτητα από τη ζωντανή λήψη ορίων. Τα αιτήματα, τα token και το εκτιμώμενο κόστος είναι ιστορικά στοιχεία, όχι το υπόλοιπο ορίου. Το περιεχόμενο αιτημάτων και απαντήσεων δεν αποστέλλεται στο τηλέφωνο.',
+    zh: '启用集成后，即可查看汇总使用历史，不受实时配额获取设置影响。请求数、令牌数和估算费用均为历史数据，并非剩余配额。请求和响应正文不会发送到手机。',
+    ja: '統合を有効にすると、ライブのクォータ取得とは別に使用履歴を確認できます。リクエスト数、トークン数、推定コストは履歴データであり、残りのクォータではありません。リクエストや応答の本文はスマートフォンに送信されません。',
+    ko: '통합을 사용 설정하면 실시간 할당량 조회와 관계없이 집계된 사용 기록을 확인할 수 있습니다. 요청, 토큰, 예상 비용은 과거 기록이며 남은 할당량이 아닙니다. 요청 및 응답 본문은 휴대폰으로 전송되지 않습니다.',
+    th: 'ประวัติการใช้งานแบบรวมจะแสดงเมื่อเปิดการเชื่อมต่อ โดยไม่ขึ้นกับการดึงโควตาแบบเรียลไทม์ จำนวนคำขอ โทเค็น และค่าใช้จ่ายโดยประมาณเป็นข้อมูลย้อนหลัง ไม่ใช่โควตาที่เหลือ เนื้อหาคำขอและคำตอบจะไม่ถูกส่งไปยังโทรศัพท์',
+    uk: 'Зведена історія використання доступна, коли інтеграцію ввімкнено, незалежно від отримання поточних квот. Кількість запитів, токенів і орієнтовна вартість — це історичні дані, а не залишок квоти. Вміст запитів і відповідей не надсилається на телефон.',
+    hi: 'एकीकरण चालू होने पर कुल उपयोग इतिहास उपलब्ध रहता है, चाहे लाइव कोटा प्राप्त करना चालू हो या नहीं। अनुरोध, टोकन और अनुमानित लागत ऐतिहासिक आँकड़े हैं, शेष कोटा नहीं। अनुरोध और उत्तर की सामग्री फ़ोन पर नहीं भेजी जाती।',
+    cs: 'Souhrnná historie používání funguje při zapnuté integraci nezávisle na načítání živých kvót. Požadavky, tokeny a odhadované náklady jsou historické údaje, nikoli zbývající kvóta. Obsah požadavků a odpovědí se do telefonu neposílá.',
+    ar: 'يعمل سجل الاستخدام المجمّع عند تفعيل التكامل، بشكل مستقل عن جلب الحصص المباشرة. الطلبات والرموز والتكلفة المقدرة بيانات تاريخية وليست الحصة المتبقية. لا يُرسل محتوى الطلبات أو الردود إلى الهاتف.',
+    'zh-Hant': '啟用整合後即可查看彙總使用記錄，不受即時配額擷取設定影響。要求數、Token 數與預估費用都是歷史資料，並非剩餘配額。要求與回應本文不會傳送至手機。',
+  };
+  for (const [lang, hint] of Object.entries(NINE_ROUTER_USAGE_HINTS)) {
+    STRINGS[lang] = { ...STRINGS[lang], 's.nineRouter.usageHint': hint };
+  }
+  CATALOG.tr = { ...CATALOG.tr,
+    '9Router usage': '9Router kullanımı',
+    'Local 9Router request and token history. Add separate widgets for summary, trend, breakdown and recent requests; no quota percentage.': 'Yerel 9Router istek ve token geçmişi. Özet, eğilim, dağılım ve son istekler için ayrı widget ekleyin; kota yüzdesi değildir.',
+    'Usage section': 'Kullanım bölümü', 'Summary': 'Özet', 'Trend': 'Eğilim', 'Breakdown': 'Dağılım',
+    'Recent requests': 'Son istekler', 'Period': 'Dönem', 'Today': 'Bugün', 'Last 24 hours': 'Son 24 saat',
+    'Last 7 days': 'Son 7 gün', 'Last 30 days': 'Son 30 gün', 'Last 60 days': 'Son 60 gün', 'All time': 'Tüm zamanlar',
+    'Trend metric': 'Eğilim ölçütü', 'Requests': 'İstekler', 'Tokens': 'Tokenlar', 'Estimated cost (USD)': 'Tahmini maliyet (USD)',
+    'Breakdown by': 'Gruplandırma ölçütü', 'Provider': 'Sağlayıcı', 'Model': 'Model', 'Account': 'Hesap',
+    'API key label': 'API anahtarı etiketi', 'Endpoint': 'Uç nokta',
+  };
+  CATALOG.de = { ...CATALOG.de,
+    '9Router usage': '9Router-Nutzung',
+    'Local 9Router request and token history. Add separate widgets for summary, trend, breakdown and recent requests; no quota percentage.': 'Lokaler Verlauf der 9Router-Anfragen und -Token. Fügen Sie separate Widgets für Übersicht, Trend, Aufschlüsselung und aktuelle Anfragen hinzu; keine Kontingentanzeige.',
+  };
+  // Widget-editor labels follow the same order in every locale. Keep the English catalog keys intact.
+  const USAGE_LABELS = ['Usage section', 'Summary', 'Trend', 'Breakdown', 'Recent requests', 'Period', 'Today',
+    'Last 24 hours', 'Last 7 days', 'Last 30 days', 'Last 60 days', 'All time', 'Trend metric', 'Requests',
+    'Tokens', 'Estimated cost (USD)', 'Breakdown by', 'Model', 'Account', 'API key label', 'Endpoint'];
+  const USAGE_DESC = 'Local 9Router request and token history. Add separate widgets for summary, trend, breakdown and recent requests; no quota percentage.';
+  const USAGE_CATALOG = {
+    de: ['', '', 'Nutzungsbereich|Übersicht|Trend|Aufschlüsselung|Aktuelle Anfragen|Zeitraum|Heute|Letzte 24 Stunden|Letzte 7 Tage|Letzte 30 Tage|Letzte 60 Tage|Gesamter Zeitraum|Trendmetrik|Anfragen|Token|Geschätzte Kosten (USD)|Aufschlüsselung nach|Modell|Konto|API-Schlüsselbezeichnung|Endpunkt'],
+    fr: ['Utilisation de 9Router', 'Historique local des requêtes et des jetons 9Router. Ajoutez des widgets distincts pour le résumé, la tendance, la répartition et les requêtes récentes ; ce n’est pas un pourcentage de quota.',
+      'Section d’utilisation|Résumé|Tendance|Répartition|Requêtes récentes|Période|Aujourd’hui|Dernières 24 heures|7 derniers jours|30 derniers jours|60 derniers jours|Depuis le début|Indicateur de tendance|Requêtes|Jetons|Coût estimé (USD)|Répartition par|Modèle|Compte|Libellé de clé API|Point de terminaison'],
+    es: ['Uso de 9Router', 'Historial local de solicitudes y tokens de 9Router. Añade widgets independientes para resumen, tendencia, desglose y solicitudes recientes; no indica el porcentaje de cuota.',
+      'Sección de uso|Resumen|Tendencia|Desglose|Solicitudes recientes|Período|Hoy|Últimas 24 horas|Últimos 7 días|Últimos 30 días|Últimos 60 días|Todo el período|Métrica de tendencia|Solicitudes|Tokens|Costo estimado (USD)|Desglose por|Modelo|Cuenta|Etiqueta de clave API|Punto de acceso'],
+    it: ['Utilizzo di 9Router', 'Cronologia locale delle richieste e dei token di 9Router. Aggiungi widget separati per riepilogo, andamento, ripartizione e richieste recenti; non rappresenta una percentuale della quota.',
+      'Sezione utilizzo|Riepilogo|Andamento|Ripartizione|Richieste recenti|Periodo|Oggi|Ultime 24 ore|Ultimi 7 giorni|Ultimi 30 giorni|Ultimi 60 giorni|Tutto il periodo|Metrica andamento|Richieste|Token|Costo stimato (USD)|Ripartizione per|Modello|Account|Etichetta chiave API|Endpoint'],
+    pt: ['Uso do 9Router', 'Histórico local de solicitações e tokens do 9Router. Adicione widgets separados para resumo, tendência, detalhamento e solicitações recentes; não indica porcentagem de cota.',
+      'Seção de uso|Resumo|Tendência|Detalhamento|Solicitações recentes|Período|Hoje|Últimas 24 horas|Últimos 7 dias|Últimos 30 dias|Últimos 60 dias|Todo o período|Métrica da tendência|Solicitações|Tokens|Custo estimado (USD)|Detalhamento por|Modelo|Conta|Rótulo da chave API|Endpoint'],
+    'pt-BR': ['Uso do 9Router', 'Histórico local de solicitações e tokens do 9Router. Adicione widgets separados para resumo, tendência, detalhamento e solicitações recentes; não indica porcentagem de cota.',
+      'Seção de uso|Resumo|Tendência|Detalhamento|Solicitações recentes|Período|Hoje|Últimas 24 horas|Últimos 7 dias|Últimos 30 dias|Últimos 60 dias|Todo o período|Métrica da tendência|Solicitações|Tokens|Custo estimado (USD)|Detalhamento por|Modelo|Conta|Rótulo da chave API|Endpoint'],
+    ro: ['Utilizare 9Router', 'Istoricul local al cererilor și tokenurilor 9Router. Adăugați widgeturi separate pentru sumar, tendință, defalcare și cereri recente; nu afișează procentul cotei.',
+      'Secțiune de utilizare|Sumar|Tendință|Defalcare|Cereri recente|Perioadă|Astăzi|Ultimele 24 de ore|Ultimele 7 zile|Ultimele 30 de zile|Ultimele 60 de zile|Tot intervalul|Indicator de tendință|Cereri|Tokenuri|Cost estimat (USD)|Defalcare după|Model|Cont|Eticheta cheii API|Punct final'],
+    nl: ['9Router-gebruik', 'Lokale geschiedenis van 9Router-verzoeken en tokens. Voeg afzonderlijke widgets toe voor overzicht, trend, uitsplitsing en recente verzoeken; dit is geen quotapercentage.',
+      'Gebruiksonderdeel|Overzicht|Trend|Uitsplitsing|Recente verzoeken|Periode|Vandaag|Afgelopen 24 uur|Afgelopen 7 dagen|Afgelopen 30 dagen|Afgelopen 60 dagen|Alle tijd|Trendwaarde|Verzoeken|Tokens|Geschatte kosten (USD)|Uitsplitsen op|Model|Account|API-sleutellabel|Eindpunt'],
+    pl: ['Użycie 9Router', 'Lokalna historia żądań i tokenów 9Router. Dodaj osobne widżety dla podsumowania, trendu, zestawienia i ostatnich żądań; to nie jest procent pozostałego limitu.',
+      'Sekcja użycia|Podsumowanie|Trend|Zestawienie|Ostatnie żądania|Okres|Dzisiaj|Ostatnie 24 godziny|Ostatnie 7 dni|Ostatnie 30 dni|Ostatnie 60 dni|Cały okres|Metryka trendu|Żądania|Tokeny|Szacowany koszt (USD)|Zestawienie według|Model|Konto|Etykieta klucza API|Punkt końcowy'],
+    ru: ['Использование 9Router', 'Локальная история запросов и токенов 9Router. Добавьте отдельные виджеты для сводки, тренда, разбивки и недавних запросов; это не процент оставшегося лимита.',
+      'Раздел использования|Сводка|Тренд|Разбивка|Недавние запросы|Период|Сегодня|Последние 24 часа|Последние 7 дней|Последние 30 дней|Последние 60 дней|За всё время|Показатель тренда|Запросы|Токены|Оценочная стоимость (USD)|Разбивка по|Модель|Аккаунт|Название API-ключа|Конечная точка'],
+    el: ['Χρήση 9Router', 'Τοπικό ιστορικό αιτημάτων και token του 9Router. Προσθέστε ξεχωριστά widget για σύνοψη, τάση, ανάλυση και πρόσφατα αιτήματα· δεν εμφανίζει ποσοστό υπολειπόμενου ορίου.',
+      'Ενότητα χρήσης|Σύνοψη|Τάση|Ανάλυση|Πρόσφατα αιτήματα|Περίοδος|Σήμερα|Τελευταίες 24 ώρες|Τελευταίες 7 ημέρες|Τελευταίες 30 ημέρες|Τελευταίες 60 ημέρες|Όλο το διάστημα|Δείκτης τάσης|Αιτήματα|Token|Εκτιμώμενο κόστος (USD)|Ανάλυση κατά|Μοντέλο|Λογαριασμός|Ετικέτα κλειδιού API|Τελικό σημείο'],
+    zh: ['9Router 使用情况', '本地 9Router 请求和令牌历史。可分别添加概览、趋势、细分和最近请求小组件；此处不显示剩余配额百分比。',
+      '使用板块|概览|趋势|细分|最近请求|时间范围|今天|最近 24 小时|最近 7 天|最近 30 天|最近 60 天|全部时间|趋势指标|请求数|令牌数|预估费用（美元）|细分依据|模型|账户|API 密钥标签|端点'],
+    ja: ['9Router の使用状況', 'ローカルの 9Router リクエストとトークンの履歴です。概要、推移、内訳、最近のリクエストを別々のウィジェットとして追加できます。残りのクォータの割合ではありません。',
+      '使用状況の項目|概要|推移|内訳|最近のリクエスト|期間|今日|過去 24 時間|過去 7 日間|過去 30 日間|過去 60 日間|全期間|推移の指標|リクエスト数|トークン数|推定コスト（USD）|内訳の基準|モデル|アカウント|API キーのラベル|エンドポイント'],
+    ko: ['9Router 사용량', '로컬 9Router 요청 및 토큰 기록입니다. 요약, 추세, 분석, 최근 요청을 각각 별도 위젯으로 추가하세요. 남은 할당량의 백분율은 아닙니다.',
+      '사용량 항목|요약|추세|분석|최근 요청|기간|오늘|지난 24시간|지난 7일|지난 30일|지난 60일|전체 기간|추세 지표|요청|토큰|예상 비용(USD)|분석 기준|모델|계정|API 키 이름|엔드포인트'],
+    th: ['การใช้งาน 9Router', 'ประวัติคำขอและโทเค็นของ 9Router ในเครื่อง เพิ่มวิดเจ็ตแยกสำหรับสรุป แนวโน้ม การแจกแจง และคำขอล่าสุด ไม่ใช่เปอร์เซ็นต์โควตาที่เหลือ',
+      'ส่วนการใช้งาน|สรุป|แนวโน้ม|การแจกแจง|คำขอล่าสุด|ช่วงเวลา|วันนี้|24 ชั่วโมงล่าสุด|7 วันล่าสุด|30 วันล่าสุด|60 วันล่าสุด|ตลอดเวลา|ตัวชี้วัดแนวโน้ม|คำขอ|โทเค็น|ค่าใช้จ่ายโดยประมาณ (USD)|แจกแจงตาม|โมเดล|บัญชี|ชื่อคีย์ API|ปลายทาง'],
+    uk: ['Використання 9Router', 'Локальна історія запитів і токенів 9Router. Додайте окремі віджети для підсумку, тенденції, розподілу й останніх запитів; це не відсоток залишку квоти.',
+      'Розділ використання|Підсумок|Тенденція|Розподіл|Останні запити|Період|Сьогодні|Останні 24 години|Останні 7 днів|Останні 30 днів|Останні 60 днів|За весь час|Показник тенденції|Запити|Токени|Орієнтовна вартість (USD)|Розподіл за|Модель|Обліковий запис|Мітка ключа API|Кінцева точка'],
+    hi: ['9Router उपयोग', 'स्थानीय 9Router अनुरोध और टोकन इतिहास। सारांश, रुझान, विवरण और हालिया अनुरोधों के लिए अलग-अलग विजेट जोड़ें; यह शेष कोटा प्रतिशत नहीं है।',
+      'उपयोग अनुभाग|सारांश|रुझान|विवरण|हालिया अनुरोध|अवधि|आज|पिछले 24 घंटे|पिछले 7 दिन|पिछले 30 दिन|पिछले 60 दिन|सभी समय|रुझान माप|अनुरोध|टोकन|अनुमानित लागत (USD)|विवरण अनुसार|मॉडल|खाता|API कुंजी नाम|एंडपॉइंट'],
+    cs: ['Využití 9Router', 'Místní historie požadavků a tokenů 9Router. Přidejte samostatné widgety pro přehled, trend, rozpis a nedávné požadavky; nejde o procento zbývající kvóty.',
+      'Část využití|Přehled|Trend|Rozpis|Nedávné požadavky|Období|Dnes|Posledních 24 hodin|Posledních 7 dní|Posledních 30 dní|Posledních 60 dní|Za celou dobu|Metrika trendu|Požadavky|Tokeny|Odhadované náklady (USD)|Rozpis podle|Model|Účet|Označení klíče API|Koncový bod'],
+    ar: ['استخدام 9Router', 'السجل المحلي لطلبات 9Router والرموز. أضف أدوات منفصلة للملخص والاتجاه والتفصيل والطلبات الأخيرة؛ لا يعرض نسبة الحصة المتبقية.',
+      'قسم الاستخدام|ملخص|اتجاه|تفصيل|الطلبات الأخيرة|الفترة|اليوم|آخر 24 ساعة|آخر 7 أيام|آخر 30 يومًا|آخر 60 يومًا|كل الوقت|مقياس الاتجاه|الطلبات|الرموز|التكلفة التقديرية (USD)|التفصيل حسب|النموذج|الحساب|تسمية مفتاح API|نقطة النهاية'],
+    'zh-Hant': ['9Router 使用情況', '本機 9Router 要求及 Token 歷史記錄。可分別新增摘要、趨勢、細項和近期要求的小工具；這不是剩餘配額百分比。',
+      '使用區塊|摘要|趨勢|細項|近期要求|期間|今天|最近 24 小時|最近 7 天|最近 30 天|最近 60 天|所有時間|趨勢指標|要求數|Token 數|預估費用（美元）|細分依據|模型|帳戶|API 金鑰標籤|端點'],
+    vi: ['', '', 'Phần sử dụng|Tóm tắt|Xu hướng|Phân tích|Yêu cầu gần đây|Khoảng thời gian|Hôm nay|24 giờ qua|7 ngày qua|30 ngày qua|60 ngày qua|Toàn bộ thời gian|Chỉ số xu hướng|Yêu cầu|Token|Chi phí ước tính (USD)|Phân tích theo|Mô hình|Tài khoản|Tên khóa API|Điểm cuối'],
+  };
+  for (const [lang, [name, desc, labels]] of Object.entries(USAGE_CATALOG)) {
+    const values = labels.split('|');
+    if (values.length !== USAGE_LABELS.length) throw new Error(`9Router usage catalog incomplete: ${lang}`);
+    CATALOG[lang] = { ...CATALOG[lang], ...(name ? { '9Router usage': name } : {}),
+      ...(desc ? { [USAGE_DESC]: desc } : {}),
+      ...Object.fromEntries(USAGE_LABELS.map((key, index) => [key, values[index]])) };
+  }
   // Panel status text for the same local-only quota integration.
   const NINE_ROUTER_PANEL_TRANSLATIONS = {
     "tr": {
@@ -15170,7 +15285,21 @@
       "Inactive": "Nonaktif",
       "Live quota fetching is off. Enable it in PhoneBox Settings to request provider usage.": "Pengambilan kuota langsung nonaktif. Aktifkan di Pengaturan PhoneBox untuk meminta data penggunaan provider.",
       "No quota windows available.": "Data periode kuota belum tersedia.",
-      "Account inactive": "Akun nonaktif"
+      "Account inactive": "Akun nonaktif",
+      "Summary": "Ringkasan", "Trend": "Tren", "Breakdown": "Rincian", "Recent requests": "Permintaan terbaru",
+      "Today": "Hari ini", "Last 24 hours": "24 jam terakhir", "Last 7 days": "7 hari terakhir",
+      "Last 30 days": "30 hari terakhir", "Last 60 days": "60 hari terakhir", "All time": "Semua waktu",
+      "Requests": "Permintaan", "Input tokens": "Token input", "Output tokens": "Token output",
+      "Cached tokens": "Token cache", "Tokens": "Token", "Estimated cost (USD)": "Perkiraan biaya (USD)",
+      "Provider": "Penyedia", "Model": "Model", "Account": "Akun", "API key label": "Label API key",
+      "Show exact values": "Tampilkan nilai tepat", "No usage data for this period.": "Tidak ada data penggunaan pada periode ini.",
+      "No recent requests in this period.": "Tidak ada permintaan terbaru pada periode ini.",
+      "Enable 9Router in Settings › General.": "Aktifkan 9Router di Pengaturan › Umum.",
+      "9Router login required. Check dashboard password in Settings › General.": "Login 9Router diperlukan. Periksa password dashboard di Pengaturan › Umum.",
+      "9Router rejected the dashboard password. Check Settings › General.": "Password dashboard ditolak 9Router. Periksa Pengaturan › Umum.",
+      "9Router temporarily limits login attempts. Try again later.": "9Router membatasi percobaan login sementara. Coba lagi nanti.",
+      "9Router returned unsupported usage data.": "Format data penggunaan 9Router tidak didukung.",
+      "9Router usage unavailable. Check the computer connection.": "Penggunaan 9Router tidak tersedia. Periksa koneksi komputer.", "Try again": "Coba lagi"
     },
     "th": {
       "Waiting for 9Router…": "กำลังรอ 9Router…",
@@ -15266,6 +15395,36 @@
   };
   for (const [lang, entries] of Object.entries(NINE_ROUTER_PANEL_TRANSLATIONS)) {
     PANEL[lang] = { ...PANEL[lang], ...entries };
+  }
+  PANEL.ro = { ...PANEL.ro, 'Try again': 'Încercați din nou', 'Show exact values': 'Afișați valorile exacte',
+    'Input tokens': 'Tokenuri de intrare', 'Output tokens': 'Tokenuri de ieșire' };
+  PANEL.de = { ...PANEL.de, 'Try again': 'Erneut versuchen', 'Show exact values': 'Genaue Werte anzeigen',
+    'Input tokens': 'Eingabetoken', 'Output tokens': 'Ausgabetoken' };
+  const USAGE_PANEL_LABELS = ['Try again', 'Show exact values', 'Input tokens', 'Output tokens'];
+  const USAGE_PANEL_TRANSLATIONS = {
+    tr: 'Tekrar dene|Tam değerleri göster|Giriş tokenları|Çıkış tokenları',
+    fr: 'Réessayer|Afficher les valeurs exactes|Jetons d’entrée|Jetons de sortie',
+    es: 'Volver a intentar|Mostrar valores exactos|Tokens de entrada|Tokens de salida',
+    it: 'Riprova|Mostra i valori esatti|Token in ingresso|Token in uscita',
+    pt: 'Tentar novamente|Mostrar valores exatos|Tokens de entrada|Tokens de saída',
+    nl: 'Opnieuw proberen|Exacte waarden tonen|Invoertokens|Uitvoertokens',
+    pl: 'Spróbuj ponownie|Pokaż dokładne wartości|Tokeny wejściowe|Tokeny wyjściowe',
+    ru: 'Повторить попытку|Показать точные значения|Входные токены|Выходные токены',
+    el: 'Δοκιμάστε ξανά|Εμφάνιση ακριβών τιμών|Token εισόδου|Token εξόδου',
+    zh: '重试|显示准确数值|输入令牌|输出令牌',
+    ja: '再試行|正確な値を表示|入力トークン|出力トークン',
+    ko: '다시 시도|정확한 값 표시|입력 토큰|출력 토큰',
+    vi: 'Thử lại|Hiển thị giá trị chính xác|Token đầu vào|Token đầu ra',
+    th: 'ลองอีกครั้ง|แสดงค่าที่แน่นอน|โทเค็นขาเข้า|โทเค็นขาออก',
+    uk: 'Спробувати ще раз|Показати точні значення|Вхідні токени|Вихідні токени',
+    hi: 'फिर कोशिश करें|सटीक मान दिखाएँ|इनपुट टोकन|आउटपुट टोकन',
+    cs: 'Zkusit znovu|Zobrazit přesné hodnoty|Vstupní tokeny|Výstupní tokeny',
+    ar: 'حاول مرة أخرى|عرض القيم الدقيقة|رموز الإدخال|رموز الإخراج',
+    'zh-Hant': '重試|顯示確切數值|輸入 Token|輸出 Token',
+  };
+  for (const [lang, labels] of Object.entries(USAGE_PANEL_TRANSLATIONS)) {
+    const values = labels.split('|');
+    PANEL[lang] = { ...PANEL[lang], ...Object.fromEntries(USAGE_PANEL_LABELS.map((key, index) => [key, values[index]])) };
   }
   const STOCK_CATALOG = {
     "en": {

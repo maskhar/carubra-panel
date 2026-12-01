@@ -1,16 +1,26 @@
 # 9Router quota integration and authentication
 
 The PhoneBox agent requests the 9Router dashboard API over literal `127.0.0.1` on the configured port.
-The paired phone requests only PhoneBox's `/api/nine-router/quotas`, never 9Router directly. The endpoint
-returns a fixed projection containing account labels (which may be email addresses) and quota summaries. PhoneBox's
-existing USB/Wi-Fi pairing guard protects that endpoint; raw connection IDs, credentials and raw 9Router responses
-are not forwarded.
+The paired phone requests PhoneBox's `/api/nine-router/quotas` or `/api/nine-router/usage?period=7d`, never 9Router directly.
+Both endpoints return fixed projections. The existing USB/Wi-Fi pairing guard protects them; raw connection IDs,
+credentials and raw 9Router responses are not forwarded. Account labels (which may be email addresses) can appear
+on the paired phone when account breakdown is selected.
 
 ## Current behavior
 
 - Both switches are off by default. Enabling the integration alone lists eligible provider accounts without
   calling the per-account usage endpoint. The live-quota switch separately permits usage requests, because 9Router
   may refresh OAuth credentials and update its database in response to a GET.
+- `9Router usage` is a separate widget. Add it in Settings › Pages, then choose **Summary**, **Trend**, **Breakdown**,
+  or **Recent requests** per widget. Several copies can coexist with separate periods (`today`, `24h`, `7d`, `30d`,
+  `60d`, `all`). Trend selects requests, tokens or estimated USD cost; breakdown selects provider, model, account,
+  API-key label or endpoint. No saved page is changed automatically. This usage widget needs the integration switch,
+  but **not** the live-quota switch: it calls only `/api/usage/stats` and `/api/usage/chart` and does not request
+  per-account OAuth quotas. Counts, tokens and estimated cost reflect past activity, **not** remaining quotas.
+- The Agent uses a 60-second cache per period and sends at most 60 chart points, eight groups per dimension and ten
+  recent requests to the phone. Recent requests include only timestamp, provider, model, token counts and status.
+  It excludes prompts, responses, raw API keys, key IDs and connection IDs; API-key labels that resemble secrets
+  are replaced with anonymous labels. The period is allowlisted; the router host stays literal loopback.
 - With dashboard login off, PhoneBox reads without a password or cookie. With password login on, first enable the
   9Router quota widget and save Settings; then enter the **dashboard password** in desktop Settings › General ›
   9Router quotas and press **Save password & connect**.

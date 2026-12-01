@@ -6,7 +6,7 @@ import { W } from './registry.js';
 import './appearance.js';
 import { cached } from './widgets/helpers.js';
 import './widgets/basic.js';
-import './widgets/stack.js';
+import { parseWidgets } from './widgets/stack.js';
 import './widgets/time.js';
 import './widgets/pc.js';
 import './widgets/sky.js';
@@ -140,7 +140,7 @@ const evOffer = (e) => {          // one event from the stream or a state answer
 export let pushVersion = null;
 
 /** Latest data from the agent and the web; widgets read from here. */
-export const D = { state: null, quotas: null, nineRouter: null, llamaswap: null, work: null, procs: null, push: {}, weather: null, calendar: null, notes: store.get('notes', []) };
+export const D = { state: null, quotas: null, nineRouter: null, nineRouterUsage: Object.create(null), llamaswap: null, work: null, procs: null, push: {}, weather: null, calendar: null, notes: store.get('notes', []) };
 
 export const HIST = 90;
 export const hist = { cpu: [], gpu: [], ram: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [] };
@@ -1822,11 +1822,11 @@ export function handleEvent(e) {
     else requestPage(e.data);
   }
   else if (e.kind === 'back' && e.data) requestBack(e.data.rule);
-  else if (e.kind === 'refresh') { loadConfig(); loadQuotas(); loadNineRouter(); loadLlamaSwap(); loadWork(); loadPush(); loadWeather(true); loadCalendar(); }
+  else if (e.kind === 'refresh') { loadConfig(); loadQuotas(); loadNineRouter(); loadNineRouterUsages(true); loadLlamaSwap(); loadWork(); loadPush(); loadWeather(true); loadCalendar(); }
   else if (e.kind === 'reload') location.reload();
 }
 
-export const WIDGET_ICONS = { 'nine-router': '◉', camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', steam: '👥', 'steam-activity': '🔔', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🔤', clock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙',
+export const WIDGET_ICONS = { 'nine-router': '◉', 'nine-router-usage': '◉', camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', steam: '👥', 'steam-activity': '🔔', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙',
   github: '🐙', processes: '⚙️', shortcuts: '🎛️', button: '🔘', worldclock: '🌍', calendar: '📅', pomodoro: '🍅', focushistory: '📈', countdown: '⏳', note: '📝', command: '💻',
   push: '📡', mqtt: '🛰️', inbox: '📬', label: '🔤', analog: '🕰️', progress: '📆', stopwatch: '⏱️', timer: '⏲️', counter: '🔢', breathe: '🫁', quote: '💬',
   checklist: '✅', battery: '🔋', topprocs: '🔥', quotaring: '🎯', volume: '🔊', sun: '🌅', air: '🍃', 'prayer-times': '🕌', hackernews: '📰', hadash: '🏡', feeds: '🗞️', photos: '🖼️', exchange: '💱', crypto: '🪙', image: '🖼️', pcswitch: '🖥️', pagebuttons: '🧭', 'plex-queue': '🎛️', 'plex-playlists': '🎶' };
@@ -3293,6 +3293,38 @@ export async function loadNineRouter() {
   emit('nine-router');
 }
 
+const usagePeriods = new Set(['today', '24h', '7d', '30d', '60d', 'all']);
+const usagePending = new Map();
+const usageChecked = new Map();
+export function loadNineRouterUsage(period = '7d', force = false) {
+  if (!usagePeriods.has(period)) return Promise.resolve();
+  if (usagePending.has(period)) return usagePending.get(period);
+  if (!force && Date.now() - (usageChecked.get(period) || 0) < (D.nineRouterUsage[period]?.status === 'ready' ? 60_000 : 20_000))
+    return Promise.resolve(D.nineRouterUsage[period]);
+  const task = (async () => {
+    try { D.nineRouterUsage[period] = await api('/nine-router/usage?period=' + period, 'GET', 45_000); }
+    catch (_) { D.nineRouterUsage[period] = { configured: true, status: 'unavailable', period }; }
+    usageChecked.set(period, Date.now());
+    emit('nine-router-usage');
+    return D.nineRouterUsage[period];
+  })();
+  usagePending.set(period, task);
+  task.finally(() => { if (usagePending.get(period) === task) usagePending.delete(period); });
+  return task;
+}
+
+function loadNineRouterUsages(force = false) {
+  const periods = new Set();
+  for (const { ctx } of mounted) {
+    const widgets = ctx.w.type === 'stack' ? parseWidgets(ctx.o.widgets) : [ctx.w];
+    for (const widget of widgets) {
+      if (widget.type === 'nine-router-usage')
+        periods.add(usagePeriods.has(widget.options?.period) ? widget.options.period : '7d');
+    }
+  }
+  for (const period of periods) loadNineRouterUsage(period, force);
+}
+
 let llamaSwapEpoch = 0;
 export async function loadLlamaSwap() {
   const mine = ++llamaSwapEpoch;
@@ -3391,7 +3423,7 @@ export function setOnline(on) {
   document.body.classList.toggle('offline', !on);
   if (on) { wakeAt = 0; clearInterval(wakeTicker); wakeTicker = 0; }
   wakeRender();
-  if (on && online !== true) { loadConfig(); loadQuotas(); loadNineRouter(); loadLlamaSwap(); loadWork(); loadPush(); loadApprovals(); loadCalendar(); }
+  if (on && online !== true) { loadConfig(); loadQuotas(); loadNineRouter(); loadNineRouterUsages(true); loadLlamaSwap(); loadWork(); loadPush(); loadApprovals(); loadCalendar(); }
   const changed = online !== on;
   if (!on && changed) unreachableSince = unreachableSince || Date.now();
   if (on && changed) unreachableSince = 0;
@@ -3490,6 +3522,7 @@ function wokeUp() {
   watchMedia(true);
   if (anyNeeds('quotas')) loadQuotas();
   if (anyNeeds('nine-router')) loadNineRouter();
+  if (anyNeeds('nine-router-usage')) loadNineRouterUsages(true);
   if (anyNeeds('llamaswap')) loadLlamaSwap();
   if (anyNeeds('calendar')) loadCalendar();
   if (anyNeeds('work') && !streaming()) loadWork();
@@ -3538,6 +3571,7 @@ setInterval(loadWeather, 15 * 60_000);
 setInterval(() => { if (!nightOn && !idle()) { emit('fast'); beat(); } }, 250);
 setInterval(() => { if (online && !idle() && anyNeeds('quotas')) loadQuotas(); }, 30_000);
 setInterval(() => { if (online && !idle() && anyNeeds('nine-router')) loadNineRouter(); }, 120_000);
+setInterval(() => { if (online && !idle() && anyNeeds('nine-router-usage')) loadNineRouterUsages(); }, 60_000);
 setInterval(() => { if (online && !idle() && anyNeeds('llamaswap')) loadLlamaSwap(); }, 30_000);
 // while the router serves requests, their ages change fast: poll every 5 s instead of 30
 setInterval(() => { if (online && !idle() && anyNeeds('llamaswap') && (D.llamaswap?.inflight || 0) > 0) loadLlamaSwap(); }, 5_000);

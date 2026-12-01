@@ -29,6 +29,107 @@ public class NineRouterQuotasTests
     }
 
     [Fact]
+    public async Task UsageReadsOnlyAggregateEndpointsAndNeverSendsRawRequestsOrKeyMaterialToPhone()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"phonebox-9r-usage-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """{"nineRouter":{"enabled":true,"port":20128,"fetchQuotas":false}}""");
+        try
+        {
+            var requests = new List<string>();
+            var q = new NineRouterQuotas(new ConfigStore(path))
+            {
+                Secrets = new FakeSecrets(),
+                Handler = new FakeHandler(r =>
+                {
+                    requests.Add(r.RequestUri!.ToString());
+                    Assert.Null(r.Headers.Authorization);
+                    Assert.False(r.Headers.Contains("Cookie"));
+                    return r.RequestUri.AbsolutePath switch
+                    {
+                        "/api/usage/stats" => Json("""
+                        {"totalRequests":3,"totalPromptTokens":100,"totalCachedTokens":25,"totalCompletionTokens":40,"totalCost":0.12,
+                         "byProvider":{"codex":{"requests":3,"promptTokens":100,"completionTokens":40,"cost":0.12}},
+                         "byModel":{"gpt-6 (codex)":{"rawModel":"gpt-6","provider":"codex","requests":3,"promptTokens":100,"cost":0.12}},
+                         "byAccount":{"private composite ID":{"connectionId":"raw-connection-private","accountName":"Work account","requests":3,"cost":0.12}},
+                         "byApiKey":{"raw-private-api-key|gpt-6":{"keyName":"sk-super-private-secret-key-123456789","apiKeyKey":"raw-private-api-key","requests":3}},
+                         "byEndpoint":{"/v1/responses|gpt-6":{"endpoint":"/v1/responses?secret=private-query","requests":3}},
+                         "activeRequests":[{"prompt":"private active prompt"}],
+                         "recentRequests":[{"timestamp":1796100000000,"provider":"codex","model":"gpt-6","promptTokens":50,"completionTokens":20,
+                          "cachedTokens":10,"status":"success","request":"private user prompt","providerResponse":"private model response"}]}
+                        """),
+                        "/api/usage/chart" => Json("""[{"label":"Mon","requests":3,"tokens":140,"cost":0.12,"rawRequest":"private chart"}]"""),
+                        _ => throw new Xunit.Sdk.XunitException("Unexpected router request: " + r.RequestUri),
+                    };
+                }),
+            };
+
+            var result = await q.ReadUsageAsync("7d", default);
+            Assert.Equal("ready", result.Status);
+            Assert.Equal(3, result.Totals?.Requests);
+            Assert.Equal(25, result.Totals?.CachedTokens);
+            Assert.Equal("Work account", Assert.Single(result.Groups["account"]).Name);
+            Assert.Equal("/v1/responses", Assert.Single(result.Groups["endpoint"]).Name);
+            Assert.StartsWith("API key ", Assert.Single(result.Groups["apiKey"]).Name);
+            Assert.Equal(140, Assert.Single(result.Trend).Tokens);
+            Assert.Equal("gpt-6", Assert.Single(result.Recent).Model);
+            Assert.Equal(2, requests.Count);
+            Assert.All(requests, url => Assert.StartsWith("http://127.0.0.1:20128/api/usage/", url));
+            Assert.DoesNotContain(requests, url => url.Contains("/api/usage/raw-connection", StringComparison.Ordinal));
+            Assert.Equal(2, requests.Count); // cached second read does not query the router
+            Assert.Equal(result, await q.ReadUsageAsync("7d", default));
+            var phone = JsonSerializer.Serialize(result);
+            foreach (var secret in new[] { "raw-private-api-key", "raw-connection-private", "private user prompt",
+                         "private model response", "private active prompt", "private chart", "private-query", "sk-super-private" })
+                Assert.DoesNotContain(secret, phone, StringComparison.Ordinal);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public async Task UsageRequiresIntegrationAndOnlyAcceptsFixedPeriods()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"phonebox-9r-usage-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, "{}");
+        try
+        {
+            var q = new NineRouterQuotas(new ConfigStore(path))
+            { Handler = new FakeHandler(_ => throw new Exception("Disabled usage must not call the router")) };
+            Assert.Equal("disabled", (await q.ReadUsageAsync("today", default)).Status);
+            Assert.False(NineRouterQuotas.ValidUsagePeriod("7d&token=oops"));
+            Assert.True(NineRouterQuotas.ValidUsagePeriod("60d"));
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => q.ReadUsageAsync("../api/settings", default));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public async Task UsageTrendKeepsTheLatestSixtyPoints()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"phonebox-9r-usage-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """{"nineRouter":{"enabled":true,"port":20128}}""");
+        try
+        {
+            var chart = JsonSerializer.Serialize(Enumerable.Range(0, 65)
+                .Select(i => new { label = $"point-{i}", requests = i, tokens = i * 10, cost = i * .001 }));
+            var q = new NineRouterQuotas(new ConfigStore(path))
+            {
+                Secrets = new FakeSecrets(),
+                Handler = new FakeHandler(r => r.RequestUri!.AbsolutePath switch
+                {
+                    "/api/usage/stats" => Json("""{"totalRequests":65}"""),
+                    "/api/usage/chart" => Json(chart),
+                    _ => throw new Xunit.Sdk.XunitException("Unexpected router request: " + r.RequestUri),
+                }),
+            };
+            var trend = (await q.ReadUsageAsync("all", default)).Trend;
+            Assert.Equal(60, trend.Count);
+            Assert.Equal("point-5", trend[0].Label);
+            Assert.Equal("point-64", trend[^1].Label);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public async Task DisabledIntegrationNeverRequestsRouter()
     {
         var result = await Read("{}", _ => throw new Exception("Must not call 9Router"));

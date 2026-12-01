@@ -1062,7 +1062,7 @@ nav a.on::before { color: var(--accent); }
 
       <div class="card" id="nineRouterSettings">
         <h3 data-i18n="s.nineRouter.title">9Router quotas</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.nineRouter.hint">Reads local 9Router accounts and quotas. Account names may appear on the paired phone; credentials and raw connection IDs remain on this computer.</p>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.nineRouter.hint">Reads local 9Router accounts, quotas and aggregate usage history. Add 9Router usage widgets under Pages for separate summary, trend, breakdown and recent-request sections. Account names may appear on the paired phone; credentials and raw connection IDs remain on this computer.</p>
         <div class="row" style="margin-bottom:8px">
           <label class="switch"><input type="checkbox" data-bind="nineRouter.enabled" aria-labelledby="nineRouterEnabledLabel"><span></span></label>
           <span id="nineRouterEnabledLabel" data-i18n="s.nineRouter.enable">Enable 9Router quota widget</span>
@@ -1077,6 +1077,7 @@ nav a.on::before { color: var(--accent); }
           <span id="nineRouterFetchLabel" data-i18n="s.nineRouter.fetch">Fetch live provider quotas</span>
         </div>
         <p class="hint" style="margin:0 0 10px" data-i18n="s.nineRouter.fetchHint">Usage requests may refresh 9Router OAuth credentials. Off by default.</p>
+        <p class="hint" style="margin:0 0 10px" data-i18n="s.nineRouter.usageHint">Aggregate usage history works with the integration enabled, independently of live quota fetching. Requests, tokens and estimated cost are historical counts, not remaining quota. No request or response bodies are forwarded to the phone.</p>
         <div class="field" style="max-width:430px;margin-top:16px">
           <label for="nineRouterPassword" data-i18n="s.nineRouter.password">9Router dashboard password</label>
           <input id="nineRouterPassword" type="password" autocomplete="current-password" aria-describedby="nineRouterPasswordHint nineRouterCredentialState">

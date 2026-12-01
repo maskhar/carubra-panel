@@ -799,6 +799,26 @@
       return json({});
     }
     if (path === '/api/quotas') return json(quotas());
+    if (path === '/api/nine-router/usage') {
+      const period = q.get('period') || '7d';
+      if (!['today', '24h', '7d', '30d', '60d', 'all'].includes(period)) return json({ error: 'Invalid usage period' }, 400);
+      const c = await config();
+      if (!c.nineRouter?.enabled) return json({ configured: false, status: 'disabled', period, totals: null, trend: [], groups: {}, recent: [] });
+      const trend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, i) =>
+        ({ label, requests: [12, 21, 9, 30, 25, 18, 33][i], tokens: [8600, 15300, 6200, 21000, 17800, 12900, 24100][i], estimatedCost: [0.12, 0.21, 0.09, 0.32, 0.27, 0.18, 0.36][i] }));
+      const group = (name, requests, inputTokens, outputTokens, estimatedCost) =>
+        ({ name, requests, inputTokens, cachedTokens: Math.round(inputTokens / 4), outputTokens, estimatedCost });
+      return json({ configured: true, status: 'ready', period, updatedAt: now(),
+        totals: { requests: 148, inputTokens: 80120, cachedTokens: 20030, outputTokens: 25780, estimatedCost: 1.55 }, trend,
+        groups: {
+          provider: [group('Codex', 120, 72000, 22000, 1.28), group('Claude', 28, 8120, 3780, 0.27)],
+          model: [group('gpt-demo · Codex', 120, 72000, 22000, 1.28), group('demo-sonnet · Claude', 28, 8120, 3780, 0.27)],
+          account: [group('Demo coding account', 120, 72000, 22000, 1.28), group('Demo writing account', 28, 8120, 3780, 0.27)],
+          apiKey: [group('Demo API key', 148, 80120, 25780, 1.55)],
+          endpoint: [group('/v1/responses', 148, 80120, 25780, 1.55)],
+        }, recent: [{ timestamp: now() - 120000, model: 'gpt-demo', provider: 'Codex', inputTokens: 250, cachedTokens: 50, outputTokens: 90, status: 'success' },
+          { timestamp: now() - 360000, model: 'demo-sonnet', provider: 'Claude', inputTokens: 400, cachedTokens: 0, outputTokens: 180, status: 'success' }] });
+    }
     if (path === '/api/nine-router/quotas') {
       const c = await config();
       if (!c.nineRouter?.enabled) return json({ configured: false, status: 'disabled', accounts: [] });

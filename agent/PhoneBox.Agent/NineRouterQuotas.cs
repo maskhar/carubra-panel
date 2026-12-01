@@ -12,7 +12,7 @@ public sealed record NineRouterQuotaSnapshot(bool Configured, string Status, IRe
     long? UpdatedAt);
 
 /// <summary>Read-only projection for the phone. All requests target literal IPv4 loopback; never proxy raw 9Router JSON.</summary>
-public sealed class NineRouterQuotas(ConfigStore config)
+public sealed partial class NineRouterQuotas(ConfigStore config)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     internal INineRouterSecrets Secrets { get; set; } = new NineRouterSecrets(config.Path);
@@ -37,6 +37,7 @@ public sealed class NineRouterQuotas(ConfigStore config)
             Secrets.Save(port, password);
             _sessionCookie = null;
             _checkedAt = DateTimeOffset.MinValue;
+            _usageCache.Clear();
             _loginRequestedPort = port;
         }
         finally { _gate.Release(); }
@@ -52,6 +53,7 @@ public sealed class NineRouterQuotas(ConfigStore config)
         {
             Secrets.Delete(port);
             _sessionCookie = null;
+            _usageCache.Clear();
             if (_loginRequestedPort == port) _loginRequestedPort = null;
             _checkedAt = DateTimeOffset.MinValue;
         }

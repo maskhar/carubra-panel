@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 9Router usage: add a separate widget with independent summary, trend, breakdown and recent-request sections,
+  period and metric selectors. Historical usage is distinct from remaining quota; the Agent sends only bounded,
+  sanitized aggregate records over its existing paired-phone route, without altering 9Router or saved layouts.
 - 9Router: AI quotas shows a separate card for each active account, while Quota ring can pin an account and quota
   window without switching when either becomes unavailable. Only active accounts trigger opted-in usage requests;
   stable opaque selectors replace raw connection IDs, and account labels use the 9Router display name or email.

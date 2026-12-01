@@ -1273,6 +1273,13 @@ app.MapPost("/api/volume", (int? level, string? op, AudioControl audio) =>
 app.MapGet("/api/quotas", (QuotaMonitor q) => Results.Json(new { providers = q.Snapshot(), overview = q.Overview() }));
 app.MapGet("/api/nine-router/quotas", async (NineRouterQuotas q, HttpContext ctx) =>
     Results.Json(await q.ReadAsync(ctx.RequestAborted)));
+app.MapGet("/api/nine-router/usage", async (string? period, NineRouterQuotas q, HttpContext ctx) =>
+{
+    var selected = period ?? "7d";
+    return NineRouterQuotas.ValidUsagePeriod(selected)
+        ? Results.Json(await q.ReadUsageAsync(selected, ctx.RequestAborted))
+        : Results.BadRequest(new { error = "Invalid usage period" });
+});
 // Password stays in Windows Credential Manager. Reject cross-site browser requests; any same-origin client that can
 // reach Settings may save/remove it, but this API never returns the secret.
 static bool IsDesktopSettingsFetch(HttpRequest req, int localPort) => req.HttpContext.Connection.LocalPort == localPort

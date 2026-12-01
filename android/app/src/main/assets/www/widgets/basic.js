@@ -1,4 +1,4 @@
-import { $, API, D, LEVEL_COLOR, alarmWake, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, nineRouterQuotaProviders, r1, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
+import { $, API, D, LEVEL_COLOR, alarmWake, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, loadNineRouterUsage, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, nineRouterQuotaProviders, r1, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState } from './controls.js';
@@ -738,6 +738,110 @@ W['nine-router'] = {
         return card;
       }));
     } };
+  },
+};
+
+// Historical request volume and spend are not provider quotas: no remaining-percent gauge or reset time.
+W['nine-router-usage'] = {
+  needs: ['nine-router-usage'],
+  create(box, { o }) {
+    const sections = { summary: 'Summary', trend: 'Trend', breakdown: 'Breakdown', recent: 'Recent requests' };
+    const periods = { today: 'Today', '24h': 'Last 24 hours', '7d': 'Last 7 days', '30d': 'Last 30 days', '60d': 'Last 60 days', all: 'All time' };
+    const dimensions = { provider: 'Provider', model: 'Model', account: 'Account', apiKey: 'API key label', endpoint: 'Endpoint' };
+    const metrics = { requests: 'Requests', tokens: 'Tokens', estimatedCost: 'Estimated cost (USD)' };
+    const has = (choices, value) => Object.prototype.hasOwnProperty.call(choices, value);
+    const section = has(sections, o.section) ? o.section : 'summary';
+    const period = has(periods, o.period) ? o.period : '7d';
+    const dimension = has(dimensions, o.dimension) ? o.dimension : 'provider';
+    const metric = has(metrics, o.metric) ? o.metric : 'requests';
+    const fmt = (n) => Number(n || 0).toLocaleString(LOCALE, { maximumFractionDigits: 0 });
+    const money = (n) => Number(n || 0).toLocaleString(LOCALE, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+    const date = (ms) => ms ? new Date(ms).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    const body = h('div', 'nru-body', h('div', 'empty', t('w.loading')));
+    box.append(h('div', 'nru-head', h('strong', null, `9Router · ${tp(sections[section])}`), h('span', null, tp(periods[period]))), body);
+    const empty = (msg, retry = false) => {
+      const kids = [h('p', null, tp(msg))];
+      if (retry) {
+        const button = h('button', 'nru-retry', tp('Try again'));
+        button.type = 'button';
+        button.addEventListener('click', () => { button.disabled = true; loadNineRouterUsage(period, true); });
+        kids.push(button);
+      }
+      return h('div', 'nru-empty', ...kids);
+    };
+    const stat = (label, value) => h('div', 'nru-stat', h('span', null, tp(label)), h('strong', null, value));
+    let shown = null;
+    const render = () => {
+      const data = D.nineRouterUsage[period];
+      if (data === shown) return;
+      shown = data;
+      if (!data) return;
+      if (data.status !== 'ready') {
+        const message = data.status === 'disabled' ? 'Enable 9Router in Settings › General.'
+          : data.status === 'login-required' ? '9Router login required. Check dashboard password in Settings › General.'
+            : data.status === 'invalid-password' ? '9Router rejected the dashboard password. Check Settings › General.'
+              : data.status === 'rate-limited' ? '9Router temporarily limits login attempts. Try again later.'
+                : data.status === 'invalid-response' ? '9Router returned unsupported usage data.'
+                  : '9Router usage unavailable. Check the computer connection.';
+        body.replaceChildren(empty(message, !['disabled', 'invalid-password', 'rate-limited'].includes(data.status))); return;
+      }
+      const previousScroll = body.scrollTop;
+      const previousDetails = body.querySelector('.nru-details');
+      const detailsOpen = previousDetails?.open || false;
+      const detailsFocused = previousDetails?.querySelector('summary') === document.activeElement;
+      const totals = data.totals || {};
+      if (section === 'summary') {
+        body.replaceChildren(h('div', 'nru-stats', stat('Requests', fmt(totals.requests)),
+          stat('Input tokens', fmt(totals.inputTokens)), stat('Output tokens', fmt(totals.outputTokens)),
+          stat('Cached tokens', fmt(totals.cachedTokens)), stat('Estimated cost (USD)', money(totals.estimatedCost))));
+      } else if (section === 'trend') {
+        const rows = Array.isArray(data.trend) ? data.trend : [];
+        if (!rows.length) { body.replaceChildren(empty('No usage data for this period.')); return; }
+        const vals = rows.map((row) => Math.max(0, Number(row[metric]) || 0));
+        const value = (n) => metric === 'estimatedCost' ? money(n) : fmt(n);
+        const points = vals.map((n, i) => `${8 + i * 284 / Math.max(1, rows.length - 1)},${92 - n * 76 / Math.max(1, ...vals)}`).join(' ');
+        const plot = h('div', 'nru-plot');
+        if (rows.length > 3) {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 300 100');
+          svg.setAttribute('preserveAspectRatio', 'none');
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', `${tp(metrics[metric])}: ${rows.map((row, i) => `${row.label} ${value(vals[i])}`).join(', ')}`);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          line.setAttribute('points', points);
+          line.setAttribute('fill', 'none');
+          line.setAttribute('stroke', 'currentColor');
+          line.setAttribute('stroke-width', '2.5');
+          line.setAttribute('vector-effect', 'non-scaling-stroke');
+          svg.append(line);
+          plot.append(svg, h('div', 'nru-axis', h('span', null, rows[0].label), h('span', null, rows.at(-1).label)));
+        }
+        const details = h('details', 'nru-details', h('summary', null, tp('Show exact values')),
+          h('div', 'nru-rows', ...rows.map((row, i) => h('div', 'nru-row', h('span', null, row.label), h('strong', null, value(vals[i]))))));
+        details.open = detailsOpen;
+        body.replaceChildren(h('div', 'nru-metric', tp(metrics[metric])), plot, details);
+        if (detailsFocused) details.querySelector('summary').focus({ preventScroll: true });
+      } else if (section === 'breakdown') {
+        const rows = data.groups?.[dimension] || [];
+        if (!rows.length) { body.replaceChildren(empty('No usage data for this period.')); return; }
+        const max = Math.max(1, ...rows.map((row) => Number(row.requests) || 0));
+        body.replaceChildren(h('div', 'nru-metric', tp(dimensions[dimension])), h('div', 'nru-rows', ...rows.map((row) => {
+          const track = h('div', 'nru-track', h('i'));
+          track.firstChild.style.width = `${Math.min(100, (Number(row.requests) || 0) * 100 / max)}%`;
+          return h('div', 'nru-group', h('div', 'nru-row', h('span', null, row.name), h('strong', null, fmt(row.requests))),
+            track, h('small', null, `${tp('Input tokens')}: ${fmt(row.inputTokens)} · ${tp('Output tokens')}: ${fmt(row.outputTokens)} · ${money(row.estimatedCost)}`));
+        })));
+      } else {
+        const rows = Array.isArray(data.recent) ? data.recent : [];
+        if (!rows.length) { body.replaceChildren(empty('No recent requests in this period.')); return; }
+        body.replaceChildren(h('div', 'nru-rows', ...rows.map((row) => h('div', 'nru-request',
+          h('div', 'nru-row', h('strong', null, row.model), h('span', null, row.status)),
+          h('div', 'nru-row secondary', h('span', null, row.provider), h('span', null, date(row.timestamp))),
+          h('small', null, `${tp('Input tokens')}: ${fmt(row.inputTokens)} · ${tp('Output tokens')}: ${fmt(row.outputTokens)}`)))));
+      }
+      body.scrollTop = previousScroll;
+    };
+    return { update(kind) { if (kind !== 'nine-router-usage') return; loadNineRouterUsage(period); render(); } };
   },
 };
 
