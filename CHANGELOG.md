@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.10.8 — 2026-12-02
+
+- Settings navigation: keep the search field visible, improve category grouping and selected states, and let category
+  headings open their settings directly. Searching now matches category names, and the `#general` overview keeps the
+  first categories visible instead of scrolling the index to the bottom.
+
 
 ## 0.10.7 — 2026-12-02
 

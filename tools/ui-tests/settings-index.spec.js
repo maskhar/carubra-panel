@@ -20,6 +20,57 @@ test('the index groups every general setting under its area', async ({ page }) =
   await expect(page.locator('#nav .idx-group[data-area="ai"] a[data-slug="nineRouter"]')).toHaveText('9Router quotas');
 });
 
+test('the general overview keeps the first settings areas in view', async ({ page }) => {
+  await page.goto('/settings/#general');
+  await expect(page.locator('#nav .idx-group[data-area="layout"]')).toBeVisible();
+  await expect(page.locator('#nav .idx-group[data-area="data"]')).toBeVisible();
+  expect(await page.locator('#nav').evaluate((nav) => nav.scrollTop)).toBe(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const filter = await page.locator('#idxFilter').boundingBox();
+  expect(filter.y).toBeGreaterThanOrEqual(0);
+  expect(filter.y + filter.height).toBeLessThan(844);
+});
+
+test('area headings open their settings directly, including by keyboard', async ({ page }) => {
+  await page.goto('/settings/#general');
+  const connections = page.locator('#nav .idx-group[data-area="connections"] .idx-title-link');
+  await expect(connections).toHaveText('Connections');
+  await connections.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#s\/connections$/);
+  await expect(page.locator('#nav .idx-group[data-area="connections"]')).toHaveClass(/active-area/);
+  await expect(page.locator('#general .card:visible')).toHaveCount(1);
+  await page.locator('#nav .idx-group[data-area="layout"] .idx-title-link').click();
+  await expect(page).toHaveURL(/#pages$/);
+  await expect(page.locator('#pages')).toHaveClass(/on/);
+});
+
+test('the filter stays in sight while the long index scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('/settings/#s/system/updates');
+  await expect(page.locator('#nav a[data-slug="updates"]')).toHaveClass(/on/);
+  const bounds = await page.evaluate(() => {
+    const nav = document.getElementById('nav');
+    nav.scrollTop = nav.scrollHeight;
+    const field = document.getElementById('idxFilter').getBoundingClientRect();
+    const box = nav.getBoundingClientRect();
+    return { scroll: nav.scrollTop, fieldTop: field.top, fieldBottom: field.bottom, navTop: box.top, navBottom: box.bottom };
+  });
+  expect(bounds.scroll).toBeGreaterThan(0);
+  expect(bounds.fieldTop).toBeGreaterThanOrEqual(bounds.navTop - 1);
+  expect(bounds.fieldBottom).toBeLessThanOrEqual(bounds.navBottom + 1);
+  await expect(page.locator('#idxFilter')).toHaveAttribute('aria-label', 'Filter settings');
+});
+
+test('the filter can find a settings area by its heading', async ({ page }) => {
+  await page.goto('/settings/#general');
+  await page.locator('#idxFilter').fill('widgets & data');
+  await expect(page.locator('#nav .idx-group[data-area="data"] a[data-slug="stocks"]')).toBeVisible();
+  await expect(page.locator('#nav .idx-group[data-area="layout"]')).toBeHidden();
+  await expect(page.locator('#idxEmpty')).toBeHidden();
+});
+
 test('every card declares its area, so a new card cannot drop out of the index', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   // `layout` is not a card area: its rows are the Pages, Shortcuts and Rules editors, which stay their own sections.

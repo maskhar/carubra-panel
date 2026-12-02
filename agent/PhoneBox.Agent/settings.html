@@ -463,16 +463,28 @@ nav a.on::before { color: var(--accent); }
 /* the index is taller than the window: it scrolls inside its column, so opening a setting keeps the list where it was */
 /* the column starts under the sticky header and ends at the window's bottom edge; --hdr-h is the header's measured
    height, so a taller header on a touch screen pushes the list down instead of covering it */
-#nav { position: sticky; top: var(--hdr-h, 61px); align-self: start; max-height: calc(100vh - var(--hdr-h, 61px) - 24px); overflow-y: auto; overscroll-behavior: contain; }
-.idx-filter { position: relative; margin-bottom: 12px; }
-.idx-filter input { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; padding-inline-start: 30px; font-size: 13px; }
-.idx-filter input:focus { border-color: var(--accent); }
-.idx-filter .ico { position: absolute; inset-inline-start: 9px; top: 8px; width: 14px; height: 14px; color: var(--muted); }
-.idx-group { margin-bottom: 12px; }
+#nav { position: sticky; top: var(--hdr-h, 61px); align-self: start; max-height: calc(100vh - var(--hdr-h, 61px) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--panel) 84%, var(--bg));
+  scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.idx-filter { position: sticky; top: -10px; z-index: 2; margin: -10px -10px 10px; padding: 10px; background: var(--panel); border-bottom: 1px solid var(--line); border-radius: 15px 15px 0 0; }
+.idx-filter input { width: 100%; min-height: 42px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; padding-inline-start: 36px; font-size: 14px; }
+.idx-filter input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.idx-filter .ico { position: absolute; inset-inline-start: 21px; top: 24px; width: 15px; height: 15px; color: var(--muted); }
+.idx-group { margin-bottom: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .idx-title, .idx-sub { display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 0 10px 3px; }
-.idx-group a { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; }
+.idx-title-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin-bottom: 4px; padding: 4px 10px; border-radius: 8px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .07em; text-decoration: none; text-transform: uppercase; }
+#nav .idx-title-link .idx-title { padding: 0; }
+#nav .idx-title-link::before { content: none; }
+.idx-title-link::after { content: ""; width: 7px; height: 7px; flex: none; border-top: 1.5px solid currentColor; border-inline-end: 1.5px solid currentColor; opacity: .55; transform: rotate(45deg); transition: opacity .15s ease, transform .15s ease; }
+.idx-title-link:hover { color: var(--text); background: var(--panel-2); }
+.idx-title-link:hover::after { opacity: 1; transform: translateX(2px) rotate(45deg); }
+.idx-title-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.idx-group.active-area > .idx-title-link { color: var(--accent); }
+.idx-group a:not(.idx-title-link) { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; font-size: 13.5px; color: color-mix(in srgb, var(--text) 88%, var(--muted)); }
 .idx-group a .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .idx-group a .st { flex: none; font-size: 11px; color: var(--muted); max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idx-group a .st:not(:empty) { padding: 2px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel-2); }
+.idx-group a.on, .idx-rest a.on { background: color-mix(in srgb, var(--accent) 15%, var(--panel)); color: var(--text); font-weight: 650; box-shadow: inset 3px 0 var(--accent); }
 .idx-group a[hidden], .idx-group[hidden], .idx-rest[hidden], .idx-rest a[hidden] { display: none; }
 /* focus mode hides through a class, never the hidden attribute: loadInfo() already uses that attribute per system */
 .card.solo-off { display: none; }
@@ -516,6 +528,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 @media (pointer: coarse) {
   .btn { min-height: 44px; } .btn.sm { min-height: 40px; } .icon-btn { width: 44px; height: 44px; }
   .seg button { min-height: 40px; } .ptab { min-height: 44px; } .rule .day { min-height: 36px; padding: 4px 10px; }
+  .idx-title-link, .idx-group a, .idx-rest a { min-height: 44px; }
   .emojis button { width: 40px; height: 40px; } .stack-btn-sm { min-width: 36px; min-height: 36px; }
 }
 @media (max-width: 1050px) {
@@ -536,7 +549,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 
 @media (max-width: 800px) {
   .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; }
-  #nav { position: static; top: auto; max-height: 45vh; overflow-y: auto; }
+  #nav { position: static; top: auto; max-height: 46vh; overflow-y: auto; }
   nav { position: static; flex-direction: column; overflow-y: auto; max-height: 45vh; }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
@@ -562,7 +575,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
   <nav id="nav" aria-label="Settings" data-i18n-aria="s.idx.nav">
     <div class="idx-filter">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="idxFilter" data-i18n-placeholder="s.idx.filter" data-i18n-title="s.idx.filter" placeholder="Filter settings" title="Filter settings">
+      <input type="search" id="idxFilter" data-i18n-placeholder="s.idx.filter" data-i18n-title="s.idx.filter" data-i18n-aria="s.idx.filter" aria-label="Filter settings" placeholder="Filter settings" title="Filter settings">
     </div>
     <div id="idxList"></div>
     <p id="idxEmpty" hidden><span data-i18n="s.idx.empty">No setting matches</span><button class="btn sm" id="idxClear" data-i18n="s.idx.clear">Clear</button></p>
@@ -5512,7 +5525,9 @@ function buildIndex({ keepView = false } = {}) {
   for (const card of generalCards()) card.dataset.slug = slugOf(card);
   host.textContent = '';
   for (const area of AREAS) {
-    const group = h('div', { class: 'idx-group' }, h('span', { class: 'idx-title' }, t(area.key)));
+    const href = area.id === 'layout' ? '#pages' : '#s/' + area.id;
+    const heading = h('a', { class: 'idx-title-link', href, 'data-area-link': area.id }, h('span', { class: 'idx-title' }, t(area.key)));
+    const group = h('div', { class: 'idx-group' }, heading);
     group.dataset.area = area.id;
     if (area.id === 'layout') {
       for (const id of LAYOUT_ROWS) group.append(indexRow('#' + id, '', t('s.nav.' + id)));
@@ -5553,13 +5568,20 @@ function applyFocus(route, keepFocus) {
 function markIndex({ reveal = true } = {}) {
   const r = currentRoute();
   const open = !r.legacy && r.area !== 'layout' ? r.slug : (r.legacy || 'pages');
+  document.querySelectorAll('#idxList .idx-group').forEach((group) => {
+    const area = group.dataset.area;
+    const active = !r.legacy ? r.area === area : area === 'layout' && LAYOUT_ROWS.includes(r.legacy);
+    group.classList.toggle('active-area', active);
+  });
   let row = null;
   document.querySelectorAll('#nav a').forEach((a) => {
     const current = r.legacy || r.area === 'layout' ? a.dataset.section === open : a.dataset.slug === open;
     a.classList.toggle('on', current);
     if (current) { a.setAttribute('aria-current', 'page'); row = a; } else a.removeAttribute('aria-current');
   });
-  if (row && reveal) revealIndexRow(row);
+  // #general is the broad settings overview; keeping its legacy row in view would scroll the new grouped index
+  // straight to the bottom on load and hide the areas users need to discover.
+  if (row && reveal && r.legacy !== 'general') revealIndexRow(row);
 }
 // The list is taller than the window and scrolls in its own column: the row that just opened is brought back into it,
 // so opening a setting near the bottom does not leave the reader looking at the top of a list that no longer says where
@@ -5580,9 +5602,10 @@ function filterIndex(query) {
   let shown = 0;
   document.querySelectorAll('#idxList .idx-group, #idxList .idx-rest').forEach((group) => {
     let visible = 0;
-    group.querySelectorAll('a').forEach((a) => {
+    const areaMatch = !!needle && (group.querySelector('.idx-title-link, .idx-sub')?.textContent || '').toLowerCase().includes(needle);
+    group.querySelectorAll('a[data-slug], a[data-section]').forEach((a) => {
       // a row the page keeps off this system matches nothing, whatever it says
-      const hit = !a.classList.contains('idx-off') && (!needle || (a.textContent || '').toLowerCase().includes(needle));
+      const hit = !a.classList.contains('idx-off') && (areaMatch || !needle || (a.textContent || '').toLowerCase().includes(needle));
       a.hidden = !hit;
       if (hit) visible++;
     });
@@ -5614,7 +5637,7 @@ function route({ keepView = false } = {}) {
   markIndex({ reveal: !keepView });
   if (id === 'webhooks') loadPushed();
   if (r.legacySetting) navigateGeneralSetting(r.legacySetting);
-  if (focused && !keepView) window.scrollTo(0, 0);
+  if ((focused || r.legacy === 'general') && !keepView) window.scrollTo(0, 0);
   fitLeads();
 }
 window.addEventListener('hashchange', () => route());

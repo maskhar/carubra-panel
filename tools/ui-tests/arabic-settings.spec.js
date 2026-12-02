@@ -193,5 +193,5 @@ test('the index names itself and puts its filter icon on the right in Arabic', a
   const input = await page.locator('#idxFilter').boundingBox();
   expect(icon.x, 'the filter icon follows the writing direction').toBeGreaterThan(input.x + input.width / 2);
   const text = await page.locator('#idxFilter').evaluate((el) => getComputedStyle(el).paddingInlineStart);
-  expect(text, 'and the text starts clear of it').toBe('30px');
+  expect(text, 'and the text starts clear of it').toBe('36px');
 });
