@@ -81,6 +81,8 @@ public sealed class AgentConfig
     public ConsoleConfig Console { get; set; } = new();
     /// <summary>Steam friends presence (the Web API key stays on this computer and is never sent to the phone).</summary>
     public SteamConfig Steam { get; set; } = new();
+    /// <summary>Slack unread mentions and direct messages (the user token is write-only and stays on this computer).</summary>
+    public SlackConfig Slack { get; set; } = new();
     /// <summary>An MQTT broker the agent connects to (off by default). Like the Home Assistant token, none of it goes to the phone.</summary>
     public MqttConfig Mqtt { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
@@ -128,7 +130,7 @@ public sealed class AgentConfig
             p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
             widgets = (p.Widgets ?? []).Select(w => new
             {
-                w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright,
+                w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright, w.LandscapeHidden,
                 // command widgets: only what the panel shows; the scripts (command, commandUnix, …) stay on this computer
                 options = StackWidgets.PublicOptions(w),
             }),
@@ -143,7 +145,7 @@ public sealed class AgentConfig
         // names, what a rule reacts to and its action (the phone keeps a rule's page and, for the "night" action,
         // shows the night screen while the rule is active); what a rule matches on stays here
         rules = Rules.Select(r => new { r.Id, r.Name, r.Enabled, r.When, r.Then }),
-        charge = new { Charge.Enabled, Charge.Min, Charge.Max },
+        charge = new { Charge.Enabled, Charge.Min, Charge.Max, Charge.Reminders, Charge.ReminderAutoDismiss },
         // OpenCode prompts: how long the Allow always button waits before it can be pressed (it saves a pattern)
         opencode = new { OpenCode.AlwaysCountdownSec },
         // the WorkBuddy switches as booleans: the phone's self-check card follows them (the
@@ -473,6 +475,11 @@ public sealed class PiConfig
     /// <summary>Show each Pi session's title on the phone. The title is the name Pi wrote for the session, so it
     /// stays off the phone until you turn it on, like Antigravity's.</summary>
     public bool ShareSessionTitles { get; set; }
+    /// <summary>Show the Pi tool calls that change something on this computer on the phone, with Allow / Deny (needs
+    /// the Pi hook, see Settings › General). No answer leaves the call alone, so this only ever adds a way to stop one
+    /// (off by default).</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool PhoneApprovals { get; set; }
 }
 
 public sealed class GentleShellConfig
@@ -484,6 +491,10 @@ public sealed class GentleShellConfig
     /// the phone until you turn it on, like Pi's.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool ShareSessionTitles { get; set; }
+    /// <summary>Show the Gentle Shell tool calls that change something on this computer on the phone, with Allow / Deny
+    /// (the same hook as Pi's, installed into Gentle Shell's own agent folder; off by default).</summary>
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool PhoneApprovals { get; set; }
 }
 
 public sealed class AntigravityConfig
@@ -608,13 +619,16 @@ public sealed class WidgetConfig
     public Dictionary<string, JsonElement>? Options { get; set; }
     /// <summary>Its place on the page's own upright layout (<see cref="PageConfig.Upright"/>); null = left off it.</summary>
     public GridPlace? Upright { get; set; }
+    /// <summary>Leave this widget off landscape while keeping its upright place and options.</summary>
+    [JsonConverter(typeof(OptionalTrueJsonConverter))]
+    public bool? LandscapeHidden { get; set; }
 
     public JsonElement? Opt(string key) => Options is not null && Options.TryGetValue(key, out var v) ? v : null;
     public string? Str(string key) => Opt(key) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null;
     public int? Int(string key) => Opt(key) is { ValueKind: JsonValueKind.Number } v && v.TryGetDouble(out var d) ? (int)d : null;
     public bool? Bool(string key) => Opt(key) is { } v ? v.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => null } : null;
     public void Set(string key, object? value) => (Options ??= [])[key] = JsonSerializer.SerializeToElement(value);
-    public WidgetConfig Clone() => new() { Id = Id, Type = Type, X = X, Y = Y, W = W, H = H, Appearance = Appearance?.Clone(), Options = Options?.ToDictionary(kv => kv.Key, kv => kv.Value.Clone()), Upright = Upright?.Clone() };
+    public WidgetConfig Clone() => new() { Id = Id, Type = Type, X = X, Y = Y, W = W, H = H, Appearance = Appearance?.Clone(), Options = Options?.ToDictionary(kv => kv.Key, kv => kv.Value.Clone()), Upright = Upright?.Clone(), LandscapeHidden = LandscapeHidden };
 }
 
 /// <summary>A widget's cells on a grid: column, row, width and height.</summary>
@@ -637,11 +651,11 @@ public sealed class RuleConfig
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public bool Enabled { get; set; } = true;
-    /// <summary>session-waiting, session-busy, media-playing, process-running, app-in-front, mic-in-use, camera-in-use, obs-live, calendar-event, cpu-above, cpu-temp-above, phone-battery-temp-above, idle, time, push.</summary>
+    /// <summary>session-waiting, session-busy, media-playing, process-running, app-in-front, mic-in-use, camera-in-use, obs-live, calendar-event, calendar-soon, cpu-above, cpu-temp-above, phone-battery-temp-above, idle, time, push.</summary>
     public string When { get; set; } = "session-waiting";
     /// <summary>App / process names ("zoom|Teams"), a time window ("22:00-07:00") or a push key, depending on <see cref="When"/>.</summary>
     public string? Match { get; set; }
-    /// <summary>CPU percent, or idle minutes.</summary>
+    /// <summary>CPU percent, idle minutes, or the minutes before a calendar event starts.</summary>
     public double? Value { get; set; }
     /// <summary>goto, notify, push, shortcut or night (the phone shows its night screen while the rule is active).</summary>
     public string Then { get; set; } = "goto";
@@ -673,7 +687,7 @@ public sealed class RuleConfig
     public string? Op { get; set; }
     public string? Arg { get; set; }
 
-    public static readonly string[] Triggers = ["session-waiting", "session-busy", "media-playing", "process-running", "app-in-front", "mic-in-use", "camera-in-use", "obs-live", "calendar-event",
+    public static readonly string[] Triggers = ["session-waiting", "session-busy", "media-playing", "process-running", "app-in-front", "mic-in-use", "camera-in-use", "obs-live", "calendar-event", "calendar-soon",
         "cpu-above", "cpu-temp-above", "phone-battery-temp-above", "idle", "time", "push", "quota-above", "review-requested", "ci-failed", "battery-low", "ping-high", "always"];
     public static readonly string[] Actions = ["goto", "notify", "push", "shortcut", "night"];
 }
@@ -682,6 +696,10 @@ public sealed class RuleConfig
 public sealed class ChargeConfig
 {
     public bool Enabled { get; set; }
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool Reminders { get; set; }
+    [JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool ReminderAutoDismiss { get; set; }
     public int Min { get; set; } = 50;
     public int Max { get; set; } = 80;
     /// <summary>"ha" (a Home Assistant switch entity) or "shortcuts" (one shortcut for power on, one for off).</summary>
@@ -749,6 +767,30 @@ public sealed class SteamConfig
     public bool Enabled { get; set; }
     public string? SteamId { get; set; }
     public string? ApiKey { get; set; }
+}
+
+public sealed class SlackConfig
+{
+    public bool Enabled { get; set; }
+    /// <summary>A user token (xoxp-) from the user's own Slack app. Settings may write it but never read it.</summary>
+    public string? Token { get; set; }
+
+    /// <summary>The settings page's copy: "tokenSet" instead of the token, as for the MQTT password.</summary>
+    internal static void Redact(System.Text.Json.Nodes.JsonObject config)
+    {
+        if (config["slack"] is not System.Text.Json.Nodes.JsonObject slack) return;
+        var set = slack["token"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var t) && t.Length > 0;
+        slack.Remove("token");
+        slack["tokenSet"] = set;
+    }
+
+    /// <summary>A save without a token (the page never had it) keeps the stored one; "" clears it.</summary>
+    internal static bool KeepToken(AgentConfig? proposed, SlackConfig stored)
+    {
+        if (proposed?.Slack is not { Token: null } slack || stored.Token is null) return false;
+        slack.Token = stored.Token;
+        return true;
+    }
 }
 
 public sealed class HomeAssistantConfig
@@ -1012,6 +1054,8 @@ public sealed partial class ConfigStore(string path)
         c.Night ??= new();
         c.Controls ??= new();
         c.Controls.Actions ??= [];
+        // kept at any length: a wrong id must fail as unavailable, never turn into "" (the default output)
+        c.Controls.ListenDevice = (c.Controls.ListenDevice ?? "").Trim();
         c.Controls.Profiles ??= [];
         c.Controls.Actions = c.Controls.Actions.Where(a => a is not null && !string.IsNullOrWhiteSpace(a.Id)).DistinctBy(a => a.Id).Take(512).ToList();
         foreach (var action in c.Controls.Actions) { action.Target ??= ""; action.Kind ??= "shortcut"; action.Label ??= action.Id; }
@@ -1178,6 +1222,8 @@ public sealed partial class ConfigStore(string path)
         c.Steam ??= new();
         c.Steam.SteamId = string.IsNullOrWhiteSpace(c.Steam.SteamId) ? null : c.Steam.SteamId.Trim();
         c.Steam.ApiKey = string.IsNullOrWhiteSpace(c.Steam.ApiKey) ? null : c.Steam.ApiKey.Trim();
+        c.Slack ??= new();
+        c.Slack.Token = string.IsNullOrWhiteSpace(c.Slack.Token) ? null : c.Slack.Token.Trim();
         if (string.IsNullOrWhiteSpace(c.Obs.Url)) c.Obs.Url = "ws://127.0.0.1:4455";
         c.HomeAssistant ??= new();
         c.HomeAssistant.Url = string.IsNullOrWhiteSpace(c.HomeAssistant.Url) ? null : c.HomeAssistant.Url.Trim().TrimEnd('/');
@@ -1253,7 +1299,8 @@ public sealed partial class ConfigStore(string path)
             var unique = id;
             for (var i = 2; !ruleIds.Add(unique); i++) unique = $"{id}-{i}";
             r.Id = unique;
-            if (r.Value is { } v) r.Value = Math.Clamp(v, 0, r.When switch { "idle" => 1440, "ping-high" => 10000, _ => 100 });
+            if (r.Value is { } v) r.Value = r.When == "calendar-soon" ? RuleEngine.CalendarSoonMinutes(v)
+                : Math.Clamp(v, 0, r.When switch { "idle" => 1440, "ping-high" => 10000, _ => 100 });
             r.Level = r.Level is "ok" or "warn" or "error" ? r.Level : "info";
             r.Priority = Math.Clamp(r.Priority, 0, 9);
             r.ForSec = Math.Clamp(r.ForSec, 0, 3600);
@@ -1314,6 +1361,7 @@ public sealed partial class ConfigStore(string path)
             foreach (var w in supportedWidgets)
             {
                 w.Appearance?.Normalize(widget: true);
+                if (w.LandscapeHidden != true) w.LandscapeHidden = null;
                 var (minW, minH) = Catalog.MinSize(w.Type);
                 w.W = Math.Clamp(w.W, Math.Min(minW, Catalog.Cols), Catalog.Cols);
                 w.H = Math.Clamp(w.H, Math.Min(minH, Catalog.MaxRows), Catalog.MaxRows);
@@ -1686,4 +1734,21 @@ internal sealed class OptInBoolJsonConverter : JsonConverter<bool>
 
     public override void Write(Utf8JsonWriter writer, bool value, JsonSerializerOptions options) =>
         writer.WriteBooleanValue(value);
+}
+
+/// <summary>Keep optional layout flags out of legacy layouts unless they are explicitly enabled.</summary>
+internal sealed class OptionalTrueJsonConverter : JsonConverter<bool?>
+{
+    public override bool? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.True) return true;
+        reader.Skip();
+        return null;
+    }
+
+    public override void Write(Utf8JsonWriter writer, bool? value, JsonSerializerOptions options)
+    {
+        if (value == true) writer.WriteBooleanValue(true);
+        else writer.WriteNullValue();
+    }
 }

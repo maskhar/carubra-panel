@@ -97,7 +97,7 @@ kept on the phone and survives a reload of the panel.
 
 | Category | Widgets |
 |---|---|
-| **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch |
+| **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch · **Next alarm** (the phone's next alarm, the one in the status bar, with a countdown; tap to open it in the app that set it; phone app only) |
 | **Weather & sky** | Weather · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
 | **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
 | **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell) · GitHub · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
@@ -264,7 +264,10 @@ runs `agy -p /usage --output-format json`, without a model prompt, and also find
 PATH: in `%USERPROFILE%\.gemini\bin`, where the current Windows installer and its self-update put it, in
 `%LOCALAPPDATA%\agy\bin` from older Windows installers, and in `~/.gemini/bin` on macOS and Linux. To sign in, run
 `agy` in a terminal, by its full path when its folder is not on PATH (for example `%USERPROFILE%\.gemini\bin\agy.exe`
-or `~/.gemini/bin/agy`). The agent reads measured session and weekly buckets, plus the plan when the local server
+or `~/.gemini/bin/agy`). Before running it, the agent checks only whether the system keyring holds agy's sign-in
+(Credential Manager on Windows, an unlocked Secret Service item on Linux, asked over D-Bus; never the secret). With one,
+`agy` runs as it is; otherwise it runs marked as a remote session, so an unsigned `agy` prints its sign-in prompt
+instead of opening a browser. The agent reads measured session and weekly buckets, plus the plan when the local server
 provides it; CLI reports without plan metadata keep the neutral Antigravity title. Older IDE servers can supply model
 quotas through `GetUserStatus`; unavailable measurements are skipped, and weekly limits are never invented. Refresh
 failures retain the last measurements with an error.
@@ -354,13 +357,32 @@ Double-click the tray icon on Windows (or open <http://127.0.0.1:8765>):
 
 <p align="center"><img src="screenshots/settings-editor.png" width="900" alt="The layout editor"></p>
 
+The index on the left lists every setting once, grouped into **Layout**, **Widgets & data**, **Connections**, **Device**,
+**AI agents** and **System**. Opening one shows only that setting, under its area and name, so the list stays on screen
+instead of one page of every card in the section. **Filter settings** narrows the list by name and by the values it shows,
+so typing `off` keeps every entry that says Off. An entry with one value to report states it on the right while it is
+closed, so you can see what is on and what was never set without opening anything. **All sections** at the bottom of the
+list still opens Webhooks, the whole General section and Advanced; a link such as
+`http://127.0.0.1:8765/settings/#s/device/night` opens one setting directly, and `#general` keeps working as before.
+Save stays one action for every change made anywhere on the page.
+
 - **Pages**: add pages from templates, reorder, show/hide, export and import them as files, choose how long each page
   may stay before the panel goes home; arrange widgets on a phone-sized canvas (drag to move, drag
   the corner to resize) and set their options. The widget palette is grouped by category and searchable.
   **Landscape** and **Upright** switch the canvas between the two ways the phone can be held. Upright, a page is
   packed automatically from its landscape layout, as the panel does it; move or resize a widget there and the page
-  gets an upright layout of its own (6 × 12), which a phone or tablet held upright uses as it is. Widgets left off
-  it are listed under the canvas, and **Back to automatic** drops it.
+  gets an upright layout of its own (6 × 12), which a phone or tablet held upright uses as it is. In a custom
+  layout, adding or duplicating a widget gives it an upright position when there is room. The widget is also
+  added to landscape, including when editing upright. **Leave off landscape** and **Leave off upright** hide a
+  widget on that screen. Use the list below the canvas to put it back. **Remove**
+  deletes the widget from both layouts. A widget placed on both shares its options, appearance,
+  and shortcut references. **Back to automatic** replaces a custom upright arrangement.
+  **Clear** and **Replace with template** apply to both layouts.
+  Leaving the last widget off the custom upright layout returns the page to automatic packing. When creating a custom layout,
+  widgets that do not fit are listed below the canvas and remain available to place by hand.
+  **General → Display → Orientation** controls whether the phone stays in landscape or portrait, or switches layouts as
+  its display rotates. Each phone follows its own screen, keeping the current page when it rotates.
+  Older PhoneBox apps ignore the new visibility setting and can show an orientation-only widget on both screens.
   **Live preview** swaps the canvas for the real panel with your unsaved changes and live data.
 - **Rules**: automations, see [Rules](#rules).
 - **Shortcuts**: add, edit, reorder and test keys (label, emoji, colour). A key runs a program, presses a key
@@ -574,6 +596,26 @@ hook* also write the `settings.json` of each of those folders that exists, with 
 those files under the button before you press it, and a folder that doesn't exist is skipped, never created. Remove
 the hook before you delete an account: *Remove hook* only reaches the folders still in the list.
 
+Claude Code inside WSL reads its hooks from the distro's own `~/.claude/settings.json`. With **Also watch Claude Code in
+WSL** on, *Install hook* writes the same hooks there too (with `curl` instead of `curl.exe`), in each running distro
+where Claude Code has been used (its home has a `~/.claude` folder); the settings list those files under the button
+before you press it. PhoneBox remembers the distros it installed to, so *Remove hook* still takes the hooks off there
+after WSL watching is turned off (once the distro runs: a stopped distro is never started for it). With WSL watching
+off and no hook installed in a distro, the settings page does not look into WSL at all. The hooks reach the agent on
+`127.0.0.1`, which works when WSL shares the loopback with Windows (`networkingMode=mirrored` in `.wslconfig`);
+otherwise they fail and Claude Code asks in the terminal as usual (the settings say so under the button); `curl`
+must be installed in the distro. Start the distro before you press *Install hook*. If the hook is already installed
+on Windows when you turn WSL watching on, the button shows *Remove hook*: press it, then *Install hook*, so the
+distro gets the hooks too.
+
+Writing into a distro goes through `\\wsl.localhost`, which leaves a replaced file readable by every user in the
+distro, so PhoneBox sets `settings.json` and its `.phonebox.bak` back to `600` right after, with `chmod` run in the
+distro through `wsl.exe`. If that fails, the distro stays listed with the hook and *Remove hook* tries again. A
+`settings.json` that is a symlink (dotfiles managed with stow or home-manager) can't be followed from Windows:
+PhoneBox leaves it, and the file it points to, alone and says so, and the hooks then have to be added inside the
+distro. *Remove hook* rewrites only a file that has PhoneBox's hooks; any other file, an empty one too, stays exactly
+as it is.
+
 WorkBuddy has its own controls under **Settings › General › AI coding agent permission prompts**.
 Turn on **Ask on the phone** in the WorkBuddy section. Enable **Allow WorkBuddy approvals on the phone**
 in an AI sessions widget on an enabled page. Save the settings, then click **Install hook** in the WorkBuddy
@@ -586,6 +628,24 @@ If the phone does not answer, WorkBuddy keeps its own approval flow.
 
 **Show WorkBuddy sessions** is a separate switch. It reads the live process status files under `~/.workbuddy/sessions`
 and displays the workspace name and activity. No chat titles or conversation text are read from those files.
+
+Pi and Gentle Shell ask through a Pi extension, not another session source: they share one session format and one
+reader, so a machine with both shows one entry each, and the approval options sit in the same permission-prompt card
+under **Pi**. Press *Install hook* and PhoneBox writes `phonebox-approvals.ts` into the extensions folder of each
+agent folder that exists — `~/.pi/agent/extensions` (or `PI_CODING_AGENT_DIR/extensions`) and
+`~/.gentle-shell/agent/extensions` — and *Remove hook* deletes it. A folder that is not there is never created. When
+`PI_CODING_AGENT_DIR` points at Gentle Shell's own folder there is one folder only: it is listed once, as Gentle
+Shell's, and its prompts settle by Gentle Shell's switch. With neither folder on this computer, *Install hook* reports
+an error naming both folders instead of claiming success; *Remove hook* needs no folder and simply has nothing to
+delete. Every `bash` call reaches the phone, a read-only command such as `pwd` included, and so does every file `write`
+and every `edit`; reading and the rest run without asking. The card shows the tool and the command or file, with
+**Allow** and **Deny**. Deny blocks the call and tells Pi why. Everything else — Allow, no
+phone, no answer before the card's time runs out, or PhoneBox not running — leaves the call alone, so an unreachable
+phone can never wedge the agent. Turn on **Ask on the phone for Pi** and **Ask on the phone for Gentle Shell** separately:
+each switch only decides whether that agent's prompts are offered to the phone. Restart the agent, or run `/reload` in
+Pi, after installing. The card waits for Claude's answer time as it is now, but never longer than it was when the
+extension was installed: to wait longer, save the new time, press *Remove hook* and then *Install hook*, and restart
+the agent or run `/reload` again.
 
 Cursor has no permission-prompt hook; its `beforeShellExecution` and `beforeMCPExecution` hooks run before **every**
 shell command and MCP tool call of the agent, also the ones Cursor would run by itself. So Cursor prompts are off until
@@ -719,6 +779,7 @@ To show whether a GitHub Copilot CLI session is working or waiting for you (also
 | an app is in front (`Code\|obs64\|Safari` — needs Accessibility on macOS; on Linux `xdotool` under X11, and under Wayland KDE Plasma only (5.27 and 6), through a small KWin script loaded while a rule needs it: there the name is the app's id, such as `org.kde.konsole` or `firefox`) | |
 | the microphone / the camera is in use (Windows, Linux, macOS. On macOS 14.2 and later the microphone is named by its app; before that a rule sees only "microphone", for an input device with no output side (a USB or built-in microphone), so an app filter cannot match. The camera is named by the camera itself, as macOS does not say which app runs it, and **the camera has not been tried on real hardware yet**: macOS may report it as running only while the agent has a run loop, so on a Mac with a built-in camera check once, with Photo Booth or FaceTime on and then off, and tell us if it stays "in use". On a browser call the name is the process macOS lists, so a filter has to match what the list shows: `Google Chrome Helper`, `com.apple.WebKit.GPU` and the like, not just the app's name) | |
 | a calendar event is on (optionally by title) | |
+| a calendar event starts in N minutes (10 by default, 1–120; optionally by title): from N minutes before the start until the start. A `notify` rule fires once per event, also when windows overlap (10:00 and 10:05 with N = 10): when the first one starts, it acts again for the next. Events starting at the same time share one action that names them all. A cooldown still applies: an event whose window ends while the rule cools down gets no action. All-day events don't count | |
 | OBS is recording or streaming | |
 | the CPU stays above a percentage for 15 s | |
 | the CPU temperature stays at or above a limit (85 °C by default) for 15 s, read from the hardware sensors; no reading, no trigger | |
@@ -755,6 +816,14 @@ normal night schedule applies independently.
 that is always plugged in lasts longer. Phones cannot stop charging without root, so PhoneBox switches the power
 where it comes from: a smart plug in Home Assistant, or two shortcuts (for example `uhubctl` for a USB hub with
 switchable ports). The panel keeps running over Wi-Fi while the USB power is off.
+
+For manual charging, turn on **USB battery reminders** in Battery care. The reminders are off by default and use the
+same limits as automatic switching. Reminders pause while automatic switching is on, the panel is dimmed, or the
+night screen is showing. The panel asks you to unplug at the upper limit and reconnect at the lower limit. A panel used only over Wi-Fi or
+Tailscale stays quiet. A panel that started on USB can still ask you to reconnect after it goes offline or falls back
+to Wi-Fi. **Snooze for 15 minutes** hides the current reminder, and **Mute until next USB connection** silences this
+panel until it is next plugged into the PC over USB. **Dismiss reminders after three seconds** closes each visible
+reminder once for that event.
 
 **Device batteries** (Settings › General, Windows) can also show Corsair wireless headsets, mice and keyboards on
 the Device batteries widget. This is off by default: while it is on, PhoneBox asks their USB receiver, or the device

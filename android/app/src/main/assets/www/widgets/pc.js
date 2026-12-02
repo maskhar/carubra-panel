@@ -1,4 +1,4 @@
-import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, nineRouterQuotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
+import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, noteFrameTouch, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, nineRouterQuotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
 import { W } from '../registry.js';
 import { canKillAnywhere, dialEl, every } from './helpers.js';
 
@@ -6,7 +6,8 @@ import { canKillAnywhere, dialEl, every } from './helpers.js';
 // Your own HTML / CSS / JavaScript in a sandboxed iframe (no access to the panel, the agent or the phone). It gets
 // the panel's data through window.phonebox: phonebox.on('state' | 'push' | 'weather' | 'work' | 'quotas', fn),
 // phonebox.data, and may ask for phonebox.run(shortcutId), phonebox.run(shortcutId, number) (for a key whose settings
-// give a value range, #677) or phonebox.goto(page).
+// give a value range, #677) or phonebox.goto(page). A touch inside the frame tells the panel, at most once a second, so
+// the idle return counts it (#1015); the panel's own touch listeners never see it.
 // A dragged slider calls run(id, value) for every move. The prelude sends one value per key at most every VALUE_GAP ms,
 // always the newest, and the last one when the moves stop, so the key ends where the slider did. The agent itself
 // refuses more than 4 values a second for one key (429). The pace runs on performance.now(), so a change of the wall
@@ -23,6 +24,8 @@ var now=performance.now(),q=vals[id]||(vals[id]={at:-1e9});q.v=v;q.asked=last=Ma
 if(wait<=0){q.at=now;return post({phonebox:'run',id:id,value:v,asked:q.asked})}
 q.timer=setTimeout(function(){q.timer=0;q.at=performance.now();post({phonebox:'run',id:id,value:q.v,asked:q.asked})},wait)},
 goto:function(p){parent.postMessage({phonebox:'goto',page:p},'*')}};
+var touched=-1e9,touch=function(){var now=performance.now();if(now-touched<1000)return;touched=now;post({phonebox:'touch'})};
+addEventListener('pointerdown',touch,{capture:true,passive:true});addEventListener('touchstart',touch,{capture:true,passive:true});
 addEventListener('pagehide',function(){for(var id in vals){var q=vals[id];if(q.timer){clearTimeout(q.timer);q.timer=0;post({phonebox:'run',id:id,value:q.v,asked:q.asked})}}});
 addEventListener('message',function(e){var m=e.data;if(!m||m.phonebox!=='data')return;data[m.kind]=m.value;(subs[m.kind]||[]).forEach(function(f){try{f(m.value)}catch(err){console.error(err)}})});})();<\/script>`;
 export const HTML_KINDS = ['state', 'push', 'weather', 'work', 'quotas'];
@@ -91,7 +94,7 @@ function pumpValue(id, st) {
 
 W.html = {
   needs: HTML_KINDS,
-  create(box, { o }) {
+  create(box, { o, page }) {
     if (o.transparent) box.classList.add('bare-html');
     const url = httpUrl(o.url);
     if (url) {
@@ -118,6 +121,8 @@ W.html = {
         else if (typeof m.value === 'number' && Number.isFinite(m.value)) runValue(m.id, m.value, m.asked);
       }
       if (m.phonebox === 'goto') gotoPageRef(m.page);
+      // a touch inside the frame (#1015), at most one a second: only while this widget's page is the one on screen
+      if (m.phonebox === 'touch' && pages[curPage] === page) noteFrameTouch();
     };
     window.addEventListener('message', onMsg);
     return {
@@ -138,15 +143,24 @@ W.html = {
 // "kiosk" adds ?kiosk, which kiosk-mode (a Home Assistant add-on) reads to hide the header and the sidebar in this
 // frame only; without kiosk-mode it does nothing.
 const HA_DASH_PATH = /^[\w.~-]+(\/[\w.~-]+)*$/;
+// A dashboard that is open when the panel builds its pages again (the phone turned upright or back, a page or the
+// language changed) moves to the new widget instead of loading and signing in again: destroy() parks its frame, and
+// the widget built for the same place takes it. moveBefore() moves a frame without reloading it (Chromium 133 and
+// later); a WebView without it loads the dashboard again, as before.
+const haParked = new Map(); // "page id / widget id" -> { frame, shown, due, down }
+let haParking = null;
+const framesMove = typeof Element !== 'undefined' && typeof Element.prototype.moveBefore === 'function';
+
 W.hadash = {
   needs: [],
-  create(box, { o, page }) {
+  create(box, { o, page, w }) {
     if (o.transparent !== false) box.classList.add('bare-html');
     const own = httpUrl(o.address);
-    const bases = [...new Set((own ? [own] : [cfg.homeAssistant?.url, ...(cfg.homeAssistant?.alternatives || [])])
+    // read on each check: the other addresses of a .local name may change without the page being built again
+    const addresses = () => [...new Set((own ? [own] : [cfg.homeAssistant?.url, ...(cfg.homeAssistant?.alternatives || [])])
       .map(httpUrl).filter(Boolean).map((b) => b.replace(/\/+$/, '')))];
     const message = (text) => box.replaceChildren(h('div', 'empty', text));
-    if (!bases.length) { message(t('w.hadash.setup')); return { update() {}, destroy() {} }; }
+    if (!addresses().length) { message(t('w.hadash.setup')); return { update() {}, destroy() {} }; }
     if (!webPagesAllowed) { message(tp('A web page needs Android 7 or later')); return { update() {}, destroy() {} }; }
     const path = String(o.dashboard || '').trim().replace(/^\/+|\/+$/g, '');
     const dashboard = '/' + (HA_DASH_PATH.test(path) ? path : 'lovelace');
@@ -166,9 +180,10 @@ W.hadash = {
     const check = async () => {
       if (gone) return;
       if (!visible() || Date.now() < due) { timer = setTimeout(check, 1000); return; }
-      // the address in use first, then the others in order
+      // the address in use first while it is still one to try, then the others in order
       let up = '';
-      for (const base of shown ? [shown, ...bases.filter((b) => b !== shown)] : bases) {
+      const bases = addresses();
+      for (const base of bases.includes(shown) ? [shown, ...bases.filter((b) => b !== shown)] : bases) {
         if (await answers(base)) { up = base; break; }
         if (gone) return;
       }
@@ -179,8 +194,39 @@ W.hadash = {
       due = Date.now() + (up ? 60000 : 15000);
       timer = setTimeout(check, 1000);
     };
+    const parkKey = framesMove && page?.id != null && w?.id != null ? page.id + ' / ' + w.id : '';
+    const parked = parkKey ? haParked.get(parkKey) : null;
+    if (parked) {
+      // after the build: the new box is in the page by then. The frame stays parked until a widget takes it, so a
+      // widget built and destroyed again in the same build leaves it for the one that follows.
+      queueMicrotask(() => {
+        if (haParked.get(parkKey) !== parked || gone || frame || !box.isConnected) return;
+        haParked.delete(parkKey);
+        const same = parked.frame.getAttribute('src') === parked.shown + dashboard + query && addresses().includes(parked.shown);
+        try {
+          if (!same) throw new Error('not taken');
+          box.replaceChildren();
+          box.classList.add('url-html');
+          box.moveBefore(parked.frame, null);
+          // down too: a dashboard parked during an outage still loads again when its server answers
+          frame = parked.frame; shown = parked.shown; due = parked.due; down = parked.down;
+        } catch (_) { parked.frame.remove(); }
+      });
+    }
     check();
-    return { update() {}, destroy() { gone = true; clearTimeout(timer); } };
+    return {
+      update() {},
+      destroy() {
+        gone = true; clearTimeout(timer);
+        if (!parkKey || !frame?.isConnected) return;
+        if (!haParking?.isConnected) { haParking = h('div', 'ha-parking'); haParking.hidden = true; document.body.append(haParking); }
+        try { haParking.moveBefore(frame, null); } catch (_) { return; }
+        const entry = { frame, shown, due, down };
+        haParked.set(parkKey, entry);
+        // not taken by the build that follows (the widget or its page is gone): let it go
+        setTimeout(() => { if (haParked.get(parkKey) === entry) { haParked.delete(parkKey); frame.remove(); } }, 0);
+      },
+    };
   },
 };
 
@@ -2007,7 +2053,7 @@ W.volume = {
 
 // The agent's automation rules: which hold right now, and a button to pause them all for an hour.
 const RULE_WHEN = { 'session-waiting': '✳️', 'session-busy': '⚙️', 'media-playing': '🎵', 'process-running': '🪟', 'mic-in-use': '🎙️', 'camera-in-use': '📷',
-  'obs-live': '🔴', 'calendar-event': '📆', 'cpu-above': '🔥', 'cpu-temp-above': '🌡️', 'phone-battery-temp-above': '🌡️', idle: '🌙', time: '🕙', push: '📡', 'quota-above': '🎯', 'review-requested': '👀',
+  'obs-live': '🔴', 'calendar-event': '📆', 'calendar-soon': '⏰', 'cpu-above': '🔥', 'cpu-temp-above': '🌡️', 'phone-battery-temp-above': '🌡️', idle: '🌙', time: '🕙', push: '📡', 'quota-above': '🎯', 'review-requested': '👀',
   'ci-failed': '❌', 'battery-low': '🔋', 'ping-high': '📶', always: '📅' };
 W.rules = {
   needs: ['state'],

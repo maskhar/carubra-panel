@@ -443,6 +443,20 @@
       's.nav.webhooks': 'Webhooks',
       's.nav.general': 'General',
       's.nav.advanced': 'Advanced',
+      's.area.layout': 'Layout',
+      's.area.data': 'Widgets & data',
+      's.area.connections': 'Connections',
+      's.area.device': 'Device',
+      's.area.ai': 'AI agents',
+      's.area.system': 'System',
+      's.idx.more': 'All sections',
+      's.idx.nav': 'Settings', // names the list of settings for a screen reader
+      's.idx.filter': 'Filter settings',
+      's.idx.empty': 'No setting matches',
+      's.idx.clear': 'Clear',
+      's.idx.on': 'On',
+      's.idx.off': 'Off',
+      's.idx.unset': 'Not set',
       's.pages.lead': 'Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options. Drag pages to reorder them; the first one is the home page the panel returns to when idle. On the phone, swipe, use the volume keys, or tap a dot to go to its page (or slide along the dots to pick one); tap the current dot or the grid button next to the dots, or long-press an empty part of a page, for an overview of all pages.',
       's.pages.layout': 'Layout',
       's.pages.livePreview': 'Live preview',
@@ -455,6 +469,8 @@
       's.pages.uprightOwn': 'This page has its own upright layout: held upright, the widgets sit where you put them here.',
       's.pages.uprightReset': 'Back to automatic',
       's.pages.uprightLeftOff': 'Not on the upright screen:',
+      's.pages.landscapeLeftOff': 'Not on the landscape screen:',
+      's.js.leaveOffLandscape': 'Leave off landscape',
       's.js.leaveOffUpright': 'Leave off upright',
       's.js.leaveOffUprightHint': 'Upright, this widget is not shown; it stays on the landscape page',
       's.pages.screenHint': 'A phone page is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets. Widgets below the top 6 rows stay on the tablet; a phone shows the top 6.',
@@ -656,6 +672,9 @@
       's.gentleShell.hint': 'Show recent Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell keeps its own agent folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi\'s. Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent. (One entry when Pi is pointed at that same folder.)',
       's.gentleShell.sessions': 'Show Gentle Shell sessions',
       's.gentleShell.shareSessionTitles': 'Show Gentle Shell session titles on the phone (Gentle Shell writes a title for each session)',
+      's.pi.approvalsHint': 'Every bash, write and edit tool call reaches the phone, a read-only command like pwd included. With no phone, no answer, or PhoneBox closed, the call goes ahead as usual. Install hook writes a small Pi extension into each agent folder it finds; Remove hook deletes it.',
+      's.pi.askOnPhone': 'Ask on the phone for Pi',
+      's.gentleShell.askOnPhone': 'Ask on the phone for Gentle Shell',
       's.antigravity.title': 'Antigravity sessions',
       's.llamaswap.title': 'llama-swap stats',
       's.llamaswap.hint': 'Show the llama-swap router on a llama-swap widget: which models are loaded, the requests in flight with their elapsed time, requests and tokens for today, and the generation speed (off by default). Only counters, model names, the router version, the time of the last request, and the id and elapsed time of each in-flight request are sent to the phone — no prompts, requests or responses.',
@@ -678,6 +697,8 @@
       's.claude.extraDirsAdd': '＋ Add an account',
       's.claude.hookTargets': 'Install hook and Remove hook write to these files:',
       's.claude.hookTargetMissing': 'folder not found, skipped',
+      's.claude.hookTargetStopped': 'distro not running',
+      's.claude.wslHookHint': 'In WSL the hooks reach PhoneBox only with mirrored networking (networkingMode=mirrored in .wslconfig) and with curl installed in the distro.',
       's.claude.hookRemoveFirst': 'Remove the hook before you delete an account: Remove only reaches the folders listed here.',
       's.cursor.watchWsl': 'Also watch Cursor in WSL (projects opened with Remote - WSL; a stopped distro is never started for this)',
       's.display.wallpaper': 'Wallpaper',
@@ -918,6 +939,8 @@
       's.z.colour': 'Colour',
       's.cd.lead': 'Define bindings here, then add widgets to a page. Save applies changes. Executable paths and credentials stay on this computer.',
       's.cd.audio': 'Allow PC audio listening',
+      's.cd.listenDevice': 'Output to listen to (Windows)',
+      's.cd.listenDefault': 'System default output',
       's.cd.linuxLevels': 'Show sound levels on Linux',
       's.cd.linuxLevelsHint': 'Off by default. While a Control Deck widget with level meters is on the phone\'s screen, the agent reads what each output and application plays (with parec) to show its level, and keeps only that one number. Audio is never recorded or sent; only one level number per output and application goes to the phone. Needs PipeWire: with PulseAudio the levels stay at 0. KDE Plasma may show this as microphone use. The Spectrum bars widget reads the default output the same way while it is on screen, and sends only its band levels (48 numbers per frame).',
       's.cd.linuxListeningHint': 'On Linux, listening has its own switch, off by default: an earlier choice on Windows doesn\'t count. While you listen and a Listen to PC audio widget is on the phone\'s screen, the agent streams the default output with parec (PipeWire only). Nothing is recorded. KDE Plasma\'s tray shows this as microphone use.',
@@ -1598,6 +1621,8 @@
       's.pages.uprightOwn': 'Bu sayfanın kendi dikey düzeni var: dikey tutulduğunda widget\'lar burada koyduğunuz yerde durur.',
       's.pages.uprightReset': 'Otomatiğe dön',
       's.pages.uprightLeftOff': 'Dikey ekranda olmayanlar:',
+      's.pages.landscapeLeftOff': 'Yatay ekranda olmayanlar:',
+      's.js.leaveOffLandscape': 'Yatayda gösterme',
       's.js.leaveOffUpright': 'Dikeyde gösterme',
       's.js.leaveOffUprightHint': 'Dikeyde bu widget gösterilmez; yatay sayfada kalır',
       's.pages.screenHint': 'Telefon sayfası 12 × 6\'dır. Tablet 12 sütunu korur ve satır ekler, böylece sayfaya daha fazla widget sığar. İlk 6 satırın altındaki widget\'lar tablette kalır; telefon ilk 6 satırı gösterir.',
@@ -1728,6 +1753,8 @@
       's.claude.extraDirsAdd': '＋ Hesap ekle',
       's.claude.hookTargets': 'Hook\'u kur ve Hook\'u kaldır şu dosyalara yazar:',
       's.claude.hookTargetMissing': 'klasör bulunamadı, atlandı',
+      's.claude.hookTargetStopped': 'dağıtım çalışmıyor',
+      's.claude.wslHookHint': 'WSL\'de hook\'lar PhoneBox\'a yalnızca yansıtılmış ağ ile (.wslconfig içinde networkingMode=mirrored) ve dağıtımda curl kuruluyken ulaşır.',
       's.claude.hookRemoveFirst': 'Bir hesabı silmeden önce hook\'u kaldırın: Kaldır yalnızca burada listelenen klasörlere ulaşır.',
       's.cursor.watchWsl': 'Cursor\'ı WSL içinde de izle (Remote - WSL ile açılan projeler; kapalı bir dağıtım bunun için asla başlatılmaz)',
       's.display.wallpaper': 'Duvar kâğıdı',
@@ -1832,6 +1859,7 @@
     },
 
     de: {
+      's.idx.nav': 'Einstellungen',
       's.phoneMic.title': 'Telefonmikrofon',
       's.phoneMic.enable': 'Das Mikrofon des Telefons als Computermikrofon verwenden',
       's.phoneMic.hint': 'Das Mikrofon des Telefons wird in ein virtuelles Kabel wie VB-CABLE abgespielt; Apps wählen das andere Ende des Kabels (CABLE Output) als Mikrofon. Einrichten prüft das Kabel, lädt scrcpy-server 5.0.1 von GitHub, falls er fehlt, und schaltet das Mikrofon ein. Das Telefon muss per USB verbunden sein. Weitere Optionen: Erweitert › JSON (phoneMic).',
@@ -2221,6 +2249,8 @@
       's.pages.uprightOwn': 'Diese Seite hat ein eigenes Hochkant-Layout: hochkant stehen die Widgets dort, wo du sie hier platzierst.',
       's.pages.uprightReset': 'Zurück zu automatisch',
       's.pages.uprightLeftOff': 'Nicht auf dem Hochkant-Bildschirm:',
+      's.pages.landscapeLeftOff': 'Nicht im Querformat:',
+      's.js.leaveOffLandscape': 'Im Querformat ausblenden',
       's.js.leaveOffUpright': 'Hochkant ausblenden',
       's.js.leaveOffUprightHint': 'Hochkant wird dieses Widget nicht gezeigt; im Querformat bleibt es',
       's.pages.screenHint': 'Eine Telefonseite ist 12 × 6. Ein Tablet behält die 12 Spalten und fügt Zeilen hinzu, sodass die Seite mehr Widgets aufnimmt. Widgets unterhalb der oberen 6 Zeilen bleiben auf dem Tablet; ein Telefon zeigt die oberen 6.',
@@ -2351,6 +2381,8 @@
       's.claude.extraDirsAdd': '＋ Konto hinzufügen',
       's.claude.hookTargets': 'Hook installieren und Hook entfernen schreiben in diese Dateien:',
       's.claude.hookTargetMissing': 'Ordner nicht gefunden, übersprungen',
+      's.claude.hookTargetStopped': 'Distribution läuft nicht',
+      's.claude.wslHookHint': 'In WSL erreichen die Hooks PhoneBox nur mit gespiegeltem Netzwerk (networkingMode=mirrored in .wslconfig) und mit installiertem curl in der Distribution.',
       's.claude.hookRemoveFirst': 'Entferne den Hook, bevor du ein Konto löschst: Entfernen erreicht nur die hier aufgeführten Ordner.',
       's.cursor.watchWsl': 'Cursor auch in WSL beobachten (mit Remote - WSL geöffnete Projekte; gestoppte Distributionen werden dafür nie gestartet)',
       's.display.wallpaper': 'Hintergrundbild',
@@ -2446,6 +2478,7 @@
     },
 
     fr: {
+      's.idx.nav': 'Paramètres',
       's.phoneMic.title': 'Micro du téléphone',
       's.phoneMic.enable': 'Utiliser le micro du téléphone comme micro de l\'ordinateur',
       's.phoneMic.hint': 'Le micro du téléphone est joué dans un câble virtuel comme VB-CABLE ; les applications choisissent l\'autre extrémité du câble (CABLE Output) comme micro. Configurer vérifie le câble, télécharge scrcpy-server 5.0.1 depuis GitHub s\'il manque et active le micro. Le téléphone doit être branché en USB. Autres options : Avancé › JSON (phoneMic).',
@@ -2835,6 +2868,8 @@
       's.pages.uprightOwn': 'Cette page a sa propre disposition en portrait : en portrait, les widgets restent là où vous les placez ici.',
       's.pages.uprightReset': 'Revenir à l\'automatique',
       's.pages.uprightLeftOff': 'Absents de l\'écran portrait :',
+      's.pages.landscapeLeftOff': 'Absents de l’écran paysage :',
+      's.js.leaveOffLandscape': 'Masquer en paysage',
       's.js.leaveOffUpright': 'Masquer en portrait',
       's.js.leaveOffUprightHint': 'En portrait, ce widget n\'est pas affiché ; il reste sur la page paysage',
       's.pages.screenHint': 'Une page de téléphone fait 12 × 6. Une tablette garde les 12 colonnes et ajoute des lignes, donc la page contient plus de widgets. Les widgets sous les 6 premières lignes restent sur la tablette ; un téléphone affiche les 6 premières.',
@@ -2965,6 +3000,8 @@
       's.claude.extraDirsAdd': '＋ Ajouter un compte',
       's.claude.hookTargets': 'Installer le hook et Retirer le hook écrivent dans ces fichiers :',
       's.claude.hookTargetMissing': 'dossier introuvable, ignoré',
+      's.claude.hookTargetStopped': 'distribution arrêtée',
+      's.claude.wslHookHint': 'Dans WSL, les hooks n\'atteignent PhoneBox qu\'avec le réseau en miroir (networkingMode=mirrored dans .wslconfig) et curl installé dans la distribution.',
       's.claude.hookRemoveFirst': 'Retirez le hook avant de supprimer un compte : Retirer n’atteint que les dossiers listés ici.',
       's.cursor.watchWsl': 'Surveiller aussi Cursor dans WSL (projets ouverts avec Remote - WSL ; une distribution arrêtée n\'est jamais démarrée pour cela)',
       's.display.wallpaper': 'Fond d\'écran',
@@ -3060,6 +3097,7 @@
     },
 
     es: {
+      's.idx.nav': 'Ajustes',
       's.phoneMic.title': 'Micrófono del teléfono',
       's.phoneMic.enable': 'Usar el micrófono del teléfono como micrófono del ordenador',
       's.phoneMic.hint': 'El micrófono del teléfono se reproduce en un cable virtual como VB-CABLE; las aplicaciones eligen el otro extremo del cable (CABLE Output) como micrófono. Configurar comprueba el cable, descarga scrcpy-server 5.0.1 de GitHub si falta y activa el micrófono. El teléfono debe estar conectado por USB. Más opciones: Avanzado › JSON (phoneMic).',
@@ -3449,6 +3487,8 @@
       's.pages.uprightOwn': 'Esta página tiene su propia disposición vertical: en vertical, los widgets quedan donde los pongas aquí.',
       's.pages.uprightReset': 'Volver a automático',
       's.pages.uprightLeftOff': 'Fuera de la pantalla vertical:',
+      's.pages.landscapeLeftOff': 'Fuera de la pantalla horizontal:',
+      's.js.leaveOffLandscape': 'Ocultar en horizontal',
       's.js.leaveOffUpright': 'Ocultar en vertical',
       's.js.leaveOffUprightHint': 'En vertical este widget no se muestra; sigue en la página horizontal',
       's.pages.screenHint': 'Una página de teléfono es de 12 × 6. Una tableta mantiene las 12 columnas y añade filas, así que la página admite más widgets. Los widgets debajo de las 6 primeras filas se quedan en la tableta; un teléfono muestra las 6 primeras.',
@@ -3579,6 +3619,8 @@
       's.claude.extraDirsAdd': '＋ Añadir una cuenta',
       's.claude.hookTargets': 'Instalar hook y Quitar hook escriben en estos archivos:',
       's.claude.hookTargetMissing': 'carpeta no encontrada, omitida',
+      's.claude.hookTargetStopped': 'distribución detenida',
+      's.claude.wslHookHint': 'En WSL los hooks llegan a PhoneBox solo con la red en modo espejo (networkingMode=mirrored en .wslconfig) y con curl instalado en la distribución.',
       's.claude.hookRemoveFirst': 'Quita el hook antes de eliminar una cuenta: Quitar solo llega a las carpetas de esta lista.',
       's.cursor.watchWsl': 'Vigilar también Cursor en WSL (proyectos abiertos con Remote - WSL; nunca se inicia una distribución detenida para esto)',
       's.display.wallpaper': 'Fondo de pantalla',
@@ -3674,6 +3716,7 @@
     },
 
     it: {
+      's.idx.nav': 'Impostazioni',
       's.phoneMic.title': 'Microfono del telefono',
       's.phoneMic.enable': 'Usa il microfono del telefono come microfono del computer',
       's.phoneMic.hint': 'Il microfono del telefono viene riprodotto in un cavo virtuale come VB-CABLE; le app scelgono l\'altra estremità del cavo (CABLE Output) come microfono. Configura controlla il cavo, scarica scrcpy-server 5.0.1 da GitHub se manca e attiva il microfono. Il telefono deve essere collegato via USB. Altre opzioni: Avanzate › JSON (phoneMic).',
@@ -4063,6 +4106,8 @@
       's.pages.uprightOwn': 'Questa pagina ha una sua disposizione verticale: in verticale i widget stanno dove li metti qui.',
       's.pages.uprightReset': 'Torna ad automatico',
       's.pages.uprightLeftOff': 'Non nella schermata verticale:',
+      's.pages.landscapeLeftOff': 'Non nella schermata orizzontale:',
+      's.js.leaveOffLandscape': 'Nascondi in orizzontale',
       's.js.leaveOffUpright': 'Nascondi in verticale',
       's.js.leaveOffUprightHint': 'In verticale questo widget non è mostrato; resta nella pagina orizzontale',
       's.pages.screenHint': 'Una pagina del telefono è 12 × 6. Un tablet mantiene le 12 colonne e aggiunge righe, così la pagina contiene più widget. I widget sotto le prime 6 righe restano sul tablet; un telefono mostra le prime 6.',
@@ -4193,6 +4238,8 @@
       's.claude.extraDirsAdd': '＋ Aggiungi un account',
       's.claude.hookTargets': 'Installa hook e Rimuovi hook scrivono in questi file:',
       's.claude.hookTargetMissing': 'cartella non trovata, saltata',
+      's.claude.hookTargetStopped': 'distribuzione non in esecuzione',
+      's.claude.wslHookHint': 'In WSL gli hook raggiungono PhoneBox solo con la rete in modalità mirror (networkingMode=mirrored in .wslconfig) e con curl installato nella distribuzione.',
       's.claude.hookRemoveFirst': 'Rimuovi l’hook prima di eliminare un account: Rimuovi raggiunge solo le cartelle elencate qui.',
       's.cursor.watchWsl': 'Osserva anche Cursor in WSL (progetti aperti con Remote - WSL; una distribuzione ferma non viene mai avviata per questo)',
       's.display.wallpaper': 'Sfondo',
@@ -4288,6 +4335,7 @@
     },
 
     pt: {
+      's.idx.nav': 'Configurações',
       's.phoneMic.title': 'Microfone do telemóvel',
       's.phoneMic.enable': 'Usar o microfone do telemóvel como microfone do computador',
       's.phoneMic.hint': 'O microfone do telemóvel é reproduzido num cabo virtual como o VB-CABLE; as aplicações escolhem a outra ponta do cabo (CABLE Output) como microfone. Configurar verifica o cabo, transfere o scrcpy-server 5.0.1 do GitHub se faltar e liga o microfone. O telemóvel tem de estar ligado por USB. Mais opções: Avançado › JSON (phoneMic).',
@@ -4677,6 +4725,8 @@
       's.pages.uprightOwn': 'Esta página tem a sua própria disposição vertical: na vertical, os widgets ficam onde os colocar aqui.',
       's.pages.uprightReset': 'Voltar ao automático',
       's.pages.uprightLeftOff': 'Fora do ecrã vertical:',
+      's.pages.landscapeLeftOff': 'Fora do ecrã horizontal:',
+      's.js.leaveOffLandscape': 'Ocultar na horizontal',
       's.js.leaveOffUpright': 'Ocultar na vertical',
       's.js.leaveOffUprightHint': 'Na vertical este widget não é mostrado; fica na página horizontal',
       's.pages.screenHint': 'Uma página de telemóvel tem 12 × 6. Um tablet mantém as 12 colunas e acrescenta linhas, por isso a página leva mais widgets. Os widgets abaixo das 6 primeiras linhas ficam no tablet; um telemóvel mostra as 6 primeiras.',
@@ -4807,6 +4857,8 @@
       's.claude.extraDirsAdd': '＋ Adicionar uma conta',
       's.claude.hookTargets': 'Instalar hook e Remover hook escrevem nestes ficheiros:',
       's.claude.hookTargetMissing': 'pasta não encontrada, ignorada',
+      's.claude.hookTargetStopped': 'distribuição parada',
+      's.claude.wslHookHint': 'No WSL, os hooks só chegam ao PhoneBox com a rede espelhada (networkingMode=mirrored no .wslconfig) e com o curl instalado na distribuição.',
       's.claude.hookRemoveFirst': 'Remova o hook antes de apagar uma conta: Remover só chega às pastas listadas aqui.',
       's.cursor.watchWsl': 'Acompanhar também o Cursor no WSL (projetos abertos com Remote - WSL; uma distribuição parada nunca é iniciada para isto)',
       's.display.wallpaper': 'Imagem de fundo',
@@ -4902,6 +4954,7 @@
     },
 
     'pt-BR': {
+      's.idx.nav': 'Configurações',
       's.phoneMic.title': 'Microfone do celular',
       's.phoneMic.enable': 'Usar o microfone do celular como microfone do computador',
       's.phoneMic.hint': 'O microfone do celular toca em um cabo virtual como o VB-CABLE; os apps escolhem a outra ponta do cabo (CABLE Output) como microfone. Configurar verifica o cabo, baixa o scrcpy-server 5.0.1 do GitHub se estiver faltando e liga o microfone. O celular precisa estar no USB. Mais opções: Avançado › JSON (phoneMic).',
@@ -5251,6 +5304,8 @@
       's.pages.uprightOwn': 'Esta página tem o próprio layout vertical: na vertical, os widgets ficam onde você colocar aqui.',
       's.pages.uprightReset': 'Voltar ao automático',
       's.pages.uprightLeftOff': 'Fora da tela vertical:',
+      's.pages.landscapeLeftOff': 'Fora da tela horizontal:',
+      's.js.leaveOffLandscape': 'Ocultar na horizontal',
       's.js.leaveOffUpright': 'Não mostrar na vertical',
       's.js.leaveOffUprightHint': 'Na vertical este widget não aparece; ele continua na página horizontal',
       's.pages.screenHint': 'Uma página de telefone tem 12 × 6. O tablet mantém as 12 colunas e acrescenta linhas, então a página comporta mais widgets. Widgets abaixo das 6 primeiras linhas ficam no tablet; o telefone mostra as 6 primeiras.',
@@ -5374,6 +5429,8 @@
       's.claude.extraDirsAdd': '＋ Adicionar uma conta',
       's.claude.hookTargets': 'Instalar hook e Remover hook escrevem nestes ficheiros:',
       's.claude.hookTargetMissing': 'pasta não encontrada, ignorada',
+      's.claude.hookTargetStopped': 'distribuição parada',
+      's.claude.wslHookHint': 'No WSL, os hooks só chegam ao PhoneBox com a rede espelhada (networkingMode=mirrored no .wslconfig) e com o curl instalado na distribuição.',
       's.claude.hookRemoveFirst': 'Remova o hook antes de apagar uma conta: Remover só chega às pastas listadas aqui.',
       's.cursor.watchWsl': 'Também acompanhar o Cursor no WSL (projetos abertos com Remote - WSL; uma distro parada nunca é iniciada para isso)',
       's.display.wallpaper': 'Papel de parede',
@@ -5622,6 +5679,8 @@
       's.z.colour': 'Cor',
       's.cd.lead': 'Defina os vínculos aqui e depois adicione widgets a uma página. Salvar aplica as alterações. Caminhos de executáveis e credenciais ficam só neste computador.',
       's.cd.audio': 'Permitir escutar o áudio do PC',
+      's.cd.listenDevice': 'Saída a ser ouvida (Windows)',
+      's.cd.listenDefault': 'Saída padrão do sistema',
       's.cd.linuxLevels': 'Mostrar os níveis de som no Linux',
       's.cd.linuxLevelsHint': 'Desativado por padrão. Enquanto um widget do Control Deck com medidores de nível está na tela do celular, o agente lê o que cada saída e aplicativo toca (com parec) para mostrar o nível, e guarda apenas esse número. O áudio nunca é gravado nem enviado; só um número de nível por saída e aplicativo vai para o celular. Requer PipeWire: com PulseAudio os níveis ficam em 0. O KDE Plasma pode mostrar isso como uso do microfone. O widget Barras de espectro lê a saída padrão da mesma forma enquanto está na tela e envia só os níveis das bandas (48 números por quadro).',
       's.cd.linuxListeningHint': 'No Linux, ouvir tem um interruptor próprio, desativado por padrão: uma escolha anterior no Windows não conta. Enquanto você ouve e um widget Ouvir o áudio do PC está na tela do celular, o agente transmite a saída padrão com parec (só PipeWire). Nada é gravado. A bandeja do KDE Plasma mostra isso como uso do microfone.',
@@ -5922,6 +5981,9 @@
       's.gentleShell.hint': 'Mostra as sessões recentes do Gentle Shell no widget de sessões de IA (desativado por padrão). O Gentle Shell usa uma pasta de agente própria, então suas sessões aparecem como um item separado ao lado das do Pi. Apenas os metadados da sessão e os contadores de tokens são mantidos; prompts, respostas e argumentos de ferramentas nunca são exibidos, armazenados ou enviados. (Uma única entrada se o Pi apontar para essa mesma pasta.)',
       's.gentleShell.sessions': 'Mostrar sessões do Gentle Shell',
       's.gentleShell.shareSessionTitles': 'Mostrar os títulos das sessões do Gentle Shell no celular (o Gentle Shell escreve um título para cada sessão)',
+      's.pi.askOnPhone': 'Perguntar no celular por Pi',
+      's.gentleShell.askOnPhone': 'Perguntar no celular por Gentle Shell',
+      's.pi.approvalsHint': 'Todas as chamadas das ferramentas bash, write e edit chegam ao celular, incluindo um comando somente leitura como pwd. Sem celular, sem resposta ou com o PhoneBox fechado, a chamada segue como sempre. O Install hook escreve uma pequena extensão do Pi em cada pasta de agente que encontra (a do Pi e a do Gentle Shell); o Remove hook a apaga.',
       's.updTop': 'Atualizar para {v}',
       's.updTop.busy': 'Atualizando…',
       's.kiosk.openOnConnect': 'Abrir o PhoneBox quando o telefone for conectado: acorda o telefone e traz o painel para frente sempre que ele conectar via USB (desative para abri-lo você mesmo, para um telefone que você também usa para testar aplicativos)',
@@ -6011,6 +6073,7 @@
     },
 
     nl: {
+      's.idx.nav': 'Instellingen',
       's.phoneMic.title': 'Telefoonmicrofoon',
       's.phoneMic.enable': 'De microfoon van de telefoon als computermicrofoon gebruiken',
       's.phoneMic.hint': 'De microfoon van de telefoon speelt af in een virtuele kabel zoals VB-CABLE; apps kiezen het andere eind van de kabel (CABLE Output) als microfoon. Instellen controleert de kabel, downloadt scrcpy-server 5.0.1 van GitHub als die ontbreekt en zet de microfoon aan. De telefoon moet via USB verbonden zijn. Meer opties: Geavanceerd › JSON (phoneMic).',
@@ -6400,6 +6463,8 @@
       's.pages.uprightOwn': 'Deze pagina heeft een eigen staande indeling: staand staan de widgets waar je ze hier zet.',
       's.pages.uprightReset': 'Terug naar automatisch',
       's.pages.uprightLeftOff': 'Niet op het staande scherm:',
+      's.pages.landscapeLeftOff': 'Niet op het liggende scherm:',
+      's.js.leaveOffLandscape': 'Niet tonen in liggende stand',
       's.js.leaveOffUpright': 'Niet tonen in staand',
       's.js.leaveOffUprightHint': 'Staand wordt deze widget niet getoond; hij blijft op de liggende pagina',
       's.pages.screenHint': 'Een telefoonpagina is 12 × 6. Een tablet houdt de 12 kolommen en voegt rijen toe, zodat er meer widgets op de pagina passen. Widgets onder de bovenste 6 rijen blijven op de tablet; een telefoon toont de bovenste 6.',
@@ -6530,6 +6595,8 @@
       's.claude.extraDirsAdd': '＋ Account toevoegen',
       's.claude.hookTargets': 'Hook installeren en Hook verwijderen schrijven naar deze bestanden:',
       's.claude.hookTargetMissing': 'map niet gevonden, overgeslagen',
+      's.claude.hookTargetStopped': 'distributie draait niet',
+      's.claude.wslHookHint': 'In WSL bereiken de hooks PhoneBox alleen met gespiegelde netwerken (networkingMode=mirrored in .wslconfig) en met curl geïnstalleerd in de distributie.',
       's.claude.hookRemoveFirst': 'Verwijder de hook voordat je een account verwijdert: Verwijderen bereikt alleen de mappen die hier staan.',
       's.cursor.watchWsl': 'Cursor ook in WSL volgen (projecten geopend met Remote - WSL; een gestopte distributie wordt hiervoor nooit gestart)',
       's.display.wallpaper': 'Achtergrond',
@@ -6625,6 +6692,7 @@
     },
 
     pl: {
+      's.idx.nav': 'Ustawienia',
       's.phoneMic.title': 'Mikrofon telefonu',
       's.phoneMic.enable': 'Używaj mikrofonu telefonu jako mikrofonu komputera',
       's.phoneMic.hint': 'Mikrofon telefonu jest odtwarzany do wirtualnego kabla, takiego jak VB-CABLE; aplikacje wybierają drugi koniec kabla (CABLE Output) jako mikrofon. Konfiguruj sprawdza kabel, pobiera scrcpy-server 5.0.1 z GitHuba, jeśli go brakuje, i włącza mikrofon. Telefon musi być podłączony przez USB. Więcej opcji: Zaawansowane › JSON (phoneMic).',
@@ -7014,6 +7082,8 @@
       's.pages.uprightOwn': 'Ta strona ma własny układ pionowy: w pionie widżety są tam, gdzie je tu umieścisz.',
       's.pages.uprightReset': 'Wróć do automatycznego',
       's.pages.uprightLeftOff': 'Poza ekranem pionowym:',
+      's.pages.landscapeLeftOff': 'Poza ekranem poziomym:',
+      's.js.leaveOffLandscape': 'Nie pokazuj w poziomie',
       's.js.leaveOffUpright': 'Nie pokazuj w pionie',
       's.js.leaveOffUprightHint': 'W pionie ten widżet nie jest pokazywany; zostaje na stronie poziomej',
       's.pages.screenHint': 'Strona telefonu ma 12 × 6. Tablet zachowuje 12 kolumn i dodaje wiersze, więc strona mieści więcej widgetów. Widgety poniżej 6 górnych wierszy zostają na tablecie; telefon pokazuje 6 górnych.',
@@ -7144,6 +7214,8 @@
       's.claude.extraDirsAdd': '＋ Dodaj konto',
       's.claude.hookTargets': 'Zainstaluj hook i Usuń hook zapisują do tych plików:',
       's.claude.hookTargetMissing': 'nie znaleziono folderu, pominięto',
+      's.claude.hookTargetStopped': 'dystrybucja nie działa',
+      's.claude.wslHookHint': 'W WSL hooki docierają do PhoneBox tylko przy sieci w trybie lustrzanym (networkingMode=mirrored w .wslconfig) i z zainstalowanym curl w dystrybucji.',
       's.claude.hookRemoveFirst': 'Usuń hook, zanim usuniesz konto: Usuń dociera tylko do folderów wymienionych tutaj.',
       's.cursor.watchWsl': 'Obserwuj też Cursor w WSL (projekty otwarte przez Remote - WSL; zatrzymana dystrybucja nigdy nie jest do tego uruchamiana)',
       's.display.wallpaper': 'Tapeta',
@@ -7239,6 +7311,7 @@
     },
 
     ru: {
+      's.idx.nav': 'Настройки',
       's.phoneMic.title': 'Микрофон телефона',
       's.phoneMic.enable': 'Использовать микрофон телефона как микрофон компьютера',
       's.phoneMic.hint': 'Звук с микрофона телефона воспроизводится в виртуальный кабель, например VB-CABLE; приложения выбирают другой конец кабеля (CABLE Output) как микрофон. «Настроить» проверяет кабель, скачивает scrcpy-server 5.0.1 с GitHub, если его нет, и включает микрофон. Телефон должен быть подключён по USB. Другие параметры: Дополнительно › JSON (phoneMic).',
@@ -7628,6 +7701,8 @@
       's.pages.uprightOwn': 'У этой страницы своя вертикальная раскладка: вертикально виджеты стоят там, куда вы их здесь поставили.',
       's.pages.uprightReset': 'Вернуть автоматически',
       's.pages.uprightLeftOff': 'Нет на вертикальном экране:',
+      's.pages.landscapeLeftOff': 'Нет на горизонтальном экране:',
+      's.js.leaveOffLandscape': 'Скрыть в горизонтальном режиме',
       's.js.leaveOffUpright': 'Не показывать вертикально',
       's.js.leaveOffUprightHint': 'Вертикально этот виджет не показывается; он остаётся на горизонтальной странице',
       's.pages.screenHint': 'Страница телефона — 12 × 6. Планшет сохраняет 12 столбцов и добавляет строки, поэтому на странице помещается больше виджетов. Виджеты ниже первых 6 строк остаются на планшете; телефон показывает первые 6.',
@@ -7757,6 +7832,8 @@
       's.claude.extraDirs': 'Другие аккаунты Claude Code для квоты, сеансов и запросов разрешений: метка и папка, используемая как CLAUDE_CONFIG_DIR. На телефон передаётся только метка. Метка входит в id карточки: при переименовании id меняется, выберите аккаунт заново в виджетах, настроенных на него.',
       's.claude.hookTargets': '«Установить хук» и «Удалить хук» пишут в эти файлы:',
       's.claude.hookTargetMissing': 'папка не найдена, пропущена',
+      's.claude.hookTargetStopped': 'дистрибутив не запущен',
+      's.claude.wslHookHint': 'В WSL хуки доходят до PhoneBox только при зеркальной сети (networkingMode=mirrored в .wslconfig) и с установленным в дистрибутиве curl.',
       's.claude.hookRemoveFirst': 'Удалите хук, прежде чем удалять аккаунт: «Удалить» затрагивает только папки из этого списка.',
       's.claude.extraDirsAdd': '＋ Добавить аккаунт',
       's.cursor.watchWsl': 'Следить и за Cursor в WSL (проекты, открытые через Remote - WSL; остановленный дистрибутив для этого не запускается)',
@@ -7853,6 +7930,7 @@
     },
 
     el: {
+      's.idx.nav': 'Ρυθμίσεις',
       's.phoneMic.title': 'Μικρόφωνο τηλεφώνου',
       's.phoneMic.enable': 'Χρήση του μικροφώνου του τηλεφώνου ως μικρόφωνο του υπολογιστή',
       's.phoneMic.hint': 'Το μικρόφωνο του τηλεφώνου αναπαράγεται σε ένα εικονικό καλώδιο όπως το VB-CABLE· οι εφαρμογές επιλέγουν την άλλη άκρη του καλωδίου (CABLE Output) ως μικρόφωνο. Η Ρύθμιση ελέγχει το καλώδιο, κατεβάζει το scrcpy-server 5.0.1 από το GitHub αν λείπει και ενεργοποιεί το μικρόφωνο. Το τηλέφωνο πρέπει να είναι συνδεδεμένο με USB. Περισσότερες επιλογές: Για προχωρημένους › JSON (phoneMic).',
@@ -8256,6 +8334,8 @@
       's.pages.uprightOwn': 'Αυτή η σελίδα έχει δική της όρθια διάταξη: όρθια, τα widget μένουν εκεί που τα βάζετε εδώ.',
       's.pages.uprightReset': 'Επιστροφή στο αυτόματο',
       's.pages.uprightLeftOff': 'Εκτός όρθιας οθόνης:',
+      's.pages.landscapeLeftOff': 'Εκτός οριζόντιας οθόνης:',
+      's.js.leaveOffLandscape': 'Απόκρυψη οριζόντια',
       's.js.leaveOffUpright': 'Απόκρυψη όρθια',
       's.js.leaveOffUprightHint': 'Όρθια αυτό το widget δεν εμφανίζεται· μένει στην οριζόντια σελίδα',
       's.pages.screenHint': 'Μια σελίδα τηλεφώνου είναι 12 × 6. Το tablet κρατά τις 12 στήλες και προσθέτει γραμμές, οπότε η σελίδα χωράει περισσότερα widget. Τα widget κάτω από τις 6 πρώτες γραμμές μένουν στο tablet· το τηλέφωνο δείχνει τις 6 πρώτες.',
@@ -8590,6 +8670,8 @@
       's.z.colour': 'Χρώμα',
       's.cd.lead': 'Όρισε εδώ τις αντιστοιχίσεις και μετά πρόσθεσε τα widget σε μια σελίδα. Πάτα Αποθήκευση για να εφαρμοστούν οι αλλαγές. Οι διαδρομές των εκτελέσιμων αρχείων και τα διαπιστευτήρια μένουν σε αυτόν τον υπολογιστή.',
       's.cd.audio': 'Να επιτρέπεται η ακρόαση του ήχου του PC',
+      's.cd.listenDevice': 'Έξοδος για ακρόαση (Windows)',
+      's.cd.listenDefault': 'Προεπιλεγμένη έξοδος συστήματος',
       's.cd.linuxLevels': 'Εμφάνιση επιπέδων ήχου στο Linux',
       's.cd.linuxLevelsHint': 'Απενεργοποιημένο από προεπιλογή. Όσο ένα widget του Control Deck με μετρητές στάθμης είναι στην οθόνη του τηλεφώνου, ο agent διαβάζει με το parec τι παίζει κάθε έξοδος και εφαρμογή για να δείξει τη στάθμη του και κρατά μόνο αυτόν τον αριθμό. Ο ήχος δεν καταγράφεται ούτε αποστέλλεται ποτέ· στο τηλέφωνο πηγαίνει μόνο ένας αριθμός στάθμης ανά έξοδο και εφαρμογή. Απαιτεί PipeWire: με το PulseAudio οι στάθμες μένουν στο 0. Το KDE Plasma μπορεί να το εμφανίσει ως χρήση μικροφώνου. Το widget Μπάρες φάσματος διαβάζει την προεπιλεγμένη έξοδο με τον ίδιο τρόπο όσο είναι στην οθόνη και στέλνει μόνο τις στάθμες των ζωνών (48 αριθμούς ανά καρέ).',
       's.cd.linuxListeningHint': 'Στο Linux η ακρόαση έχει δικό της διακόπτη, απενεργοποιημένο από προεπιλογή: μια προηγούμενη επιλογή στα Windows δεν μετράει. Όσο ακούτε και ένα widget ακρόασης του ήχου του PC είναι στην οθόνη του τηλεφώνου, ο agent μεταδίδει την προεπιλεγμένη έξοδο με το parec (μόνο PipeWire). Τίποτα δεν καταγράφεται. Η περιοχή ειδοποιήσεων του KDE Plasma το εμφανίζει ως χρήση μικροφώνου.',
@@ -8924,6 +9006,9 @@
       's.gentleShell.hint': 'Εμφάνιση των πρόσφατων συνεδριών Gentle Shell στο widget Συνεδρίες AI (απενεργοποιημένο από προεπιλογή). Το Gentle Shell χρησιμοποιεί δικό του φάκελο agent, οπότε οι συνεδρίες του εμφανίζονται ως ξεχωριστή καταχώριση δίπλα σε αυτές του Pi. Κρατιούνται μόνο τα μεταδεδομένα της συνεδρίας και οι μετρητές token· οι εντολές, οι απαντήσεις και τα ορίσματα εργαλείων δεν εμφανίζονται, δεν αποθηκεύονται και δεν στέλνονται ποτέ. (Μία καταχώριση αν το Pi δείχνει τον ίδιο φάκελο.)',
       's.gentleShell.sessions': 'Εμφάνιση συνεδριών Gentle Shell',
       's.gentleShell.shareSessionTitles': 'Εμφάνιση των τίτλων των συνεδριών Gentle Shell στο τηλέφωνο (το Gentle Shell γράφει έναν τίτλο για κάθε συνεδρία)',
+      's.pi.askOnPhone': 'Ρώτησε στο τηλέφωνο για το Pi',
+      's.gentleShell.askOnPhone': 'Ρώτησε στο τηλέφωνο για το Gentle Shell',
+      's.pi.approvalsHint': 'Κάθε κλήση των εργαλείων bash, write και edit φτάνει στο τηλέφωνο, ακόμη και μια εντολή μόνο για ανάγνωση όπως η pwd. Χωρίς τηλέφωνο, χωρίς απάντηση ή με το PhoneBox κλειστό, η κλήση συνεχίζει όπως πάντα. Το Install hook γράφει μια μικρή επέκταση Pi σε κάθε φάκελο πράκτορα που βρίσκει (του Pi και του Gentle Shell)· το Remove hook τη διαγράφει.',
       's.opencode.hint': 'Τα αιτήματα άδειας του OpenCode και οι ερωτήσεις των agents φτάνουν στο τηλέφωνο ενώ τρέχει η υπηρεσία παρασκηνίου. Μένει ανενεργό μέχρι να το ενεργοποιήσετε εδώ. Το «Να επιτρέπεται πάντα» αποθηκεύει το ζητούμενο μοτίβο για το project, γι αυτό το κουμπί ενεργοποιείται μετά από λίγα δευτερόλεπτα.',
       's.opencode.askOnPhone': 'Ρώτα στο τηλέφωνο',
       's.opencode.sessions': 'Εμφάνιση συνεδριών OpenCode',
@@ -8938,6 +9023,8 @@
       's.claude.extraDirsAdd': '＋ Προσθήκη λογαριασμού',
       's.claude.hookTargets': 'Η εγκατάσταση και η αφαίρεση του hook γράφουν σε αυτά τα αρχεία:',
       's.claude.hookTargetMissing': 'ο φάκελος δεν βρέθηκε, παραλείφθηκε',
+      's.claude.hookTargetStopped': 'η διανομή δεν εκτελείται',
+      's.claude.wslHookHint': 'Στο WSL τα hooks φτάνουν στο PhoneBox μόνο με κατοπτρισμένο δίκτυο (networkingMode=mirrored στο .wslconfig) και με εγκατεστημένο το curl στη διανομή.',
       's.claude.hookRemoveFirst': 'Αφαιρέστε το hook πριν διαγράψετε έναν λογαριασμό: η αφαίρεση φτάνει μόνο στους φακέλους αυτής της λίστας.',
       's.cursor.watchWsl': 'Παρακολούθηση και του Cursor στο WSL (έργα που ανοίγουν με Remote - WSL· μια σταματημένη διανομή δεν ξεκινά ποτέ γι\' αυτό)',
       's.display.wallpaper': 'Ταπετσαρία',
@@ -8950,6 +9037,7 @@
       's.opencode.shareSessionTitles': 'Εμφάνιση των τίτλων συνεδριών OpenCode στο τηλέφωνο (το OpenCode τους βγάζει από τη συνομιλία)',
     },
     vi: {
+      's.idx.nav': 'Cài đặt',
       's.phoneMic.title': 'Mic điện thoại',
       's.phoneMic.enable': 'Dùng micro của điện thoại làm micro cho máy tính',
       's.phoneMic.hint': 'Tiếng từ mic điện thoại được phát vào một cáp ảo như VB-CABLE; các ứng dụng chọn đầu kia của cáp (CABLE Output) làm micro. Nút Cài đặt kiểm tra cáp ảo, tải scrcpy-server 5.0.1 từ GitHub nếu chưa có, rồi bật mic. Điện thoại phải cắm qua USB. Thêm tùy chọn: Nâng cao › JSON (phoneMic).',
@@ -9361,6 +9449,8 @@
       's.pages.uprightOwn': 'Trang này có bố cục dọc riêng: khi dựng dọc, các widget nằm ở chỗ bạn đặt ở đây.',
       's.pages.uprightReset': 'Trở về tự động',
       's.pages.uprightLeftOff': 'Không có trên màn hình dọc:',
+      's.pages.landscapeLeftOff': 'Không có trên màn hình ngang:',
+      's.js.leaveOffLandscape': 'Ẩn khi ngang',
       's.js.leaveOffUpright': 'Ẩn khi dọc',
       's.js.leaveOffUprightHint': 'Khi dọc widget này không hiển thị; nó vẫn ở trang ngang',
       's.pages.screenHint': 'Một trang trên điện thoại là 12 × 6. Máy tính bảng giữ 12 cột và thêm hàng, nên trang chứa được nhiều widget hơn. Widget nằm dưới 6 hàng đầu chỉ hiện trên máy tính bảng; điện thoại hiện 6 hàng đầu.',
@@ -9512,6 +9602,9 @@
       's.gentleShell.hint': 'Hiện các phiên Gentle Shell gần đây trên widget phiên AI (tắt mặc định). Gentle Shell dùng thư mục agent riêng, nên các phiên của nó hiện thành một mục riêng bên cạnh phiên của Pi. Chỉ giữ siêu dữ liệu phiên và bộ đếm token; câu lệnh, phản hồi và tham số công cụ không bao giờ được hiện, lưu hoặc gửi đi. (Một mục nếu Pi trỏ tới cùng thư mục.)',
       's.gentleShell.sessions': 'Hiện phiên Gentle Shell',
       's.gentleShell.shareSessionTitles': 'Hiện tiêu đề phiên Gentle Shell trên điện thoại (Gentle Shell tạo tiêu đề cho từng phiên)',
+      's.pi.askOnPhone': 'Hỏi trên điện thoại cho Pi',
+      's.gentleShell.askOnPhone': 'Hỏi trên điện thoại cho Gentle Shell',
+      's.pi.approvalsHint': 'Mọi lệnh gọi công cụ bash, write và edit đều đến điện thoại, kể cả một câu lệnh chỉ đọc như pwd. Không có điện thoại, không trả lời hoặc PhoneBox đã đóng thì lệnh vẫn chạy như thường. Install hook ghi một tiện ích Pi nhỏ vào từng thư mục agent tìm thấy (của Pi và của Gentle Shell); Remove hook xoá nó.',
       's.opencode.hint': 'Lời nhắc cấp quyền của OpenCode và các câu hỏi của agent hiển thị trên điện thoại khi dịch vụ nền của nó đang chạy. Tắt cho đến khi bạn bật tại đây. Luôn cho phép lưu mẫu được yêu cầu cho dự án, nên nút chỉ được bấm sau vài giây đếm ngược.',
       's.opencode.askOnPhone': 'Hỏi trên điện thoại',
       's.opencode.sessions': 'Hiện các phiên OpenCode',
@@ -9526,6 +9619,8 @@
       's.claude.extraDirsAdd': '＋ Thêm tài khoản',
       's.claude.hookTargets': 'Cài hook và Gỡ hook ghi vào các tệp sau:',
       's.claude.hookTargetMissing': 'không tìm thấy thư mục, bỏ qua',
+      's.claude.hookTargetStopped': 'bản phân phối không chạy',
+      's.claude.wslHookHint': 'Trong WSL, các hook chỉ tới được PhoneBox khi dùng mạng phản chiếu (networkingMode=mirrored trong .wslconfig) và đã cài curl trong bản phân phối.',
       's.claude.hookRemoveFirst': 'Hãy gỡ hook trước khi xóa một tài khoản: Gỡ chỉ tác động tới các thư mục liệt kê ở đây.',
       's.cursor.watchWsl': 'Theo dõi cả Cursor trong WSL (dự án mở bằng Remote - WSL; bản phân phối đã dừng không bao giờ được khởi động cho việc này)',
       's.display.wallpaper': 'Hình nền',
@@ -9735,6 +9830,8 @@
       's.z.colour': 'Màu sắc',
       's.cd.lead': 'Khai báo liên kết ở đây, rồi thêm widget vào một trang. Lưu để áp dụng thay đổi. Đường dẫn tệp chạy và thông tin đăng nhập không rời khỏi máy tính này.',
       's.cd.audio': 'Cho phép nghe âm thanh PC',
+      's.cd.listenDevice': 'Đầu ra để nghe (Windows)',
+      's.cd.listenDefault': 'Đầu ra mặc định của hệ thống',
       's.cd.linuxLevels': 'Hiển thị mức âm thanh trên Linux',
       's.cd.linuxLevelsHint': 'Tắt theo mặc định. Khi một widget Control Deck có đồng hồ mức âm hiển thị trên màn hình điện thoại, agent đọc những gì mỗi đầu ra và ứng dụng đang phát (bằng parec) để hiển thị mức của nó, và chỉ giữ một con số đó. Âm thanh không bao giờ được ghi lại hay gửi đi; chỉ một con số mức cho mỗi đầu ra và ứng dụng được gửi tới điện thoại. Cần PipeWire: với PulseAudio các mức luôn là 0. KDE Plasma có thể hiển thị điều này như việc sử dụng micrô. Widget Cột phổ âm thanh đọc đầu ra mặc định theo cách tương tự khi nó hiển thị trên màn hình và chỉ gửi mức của các dải tần (48 con số mỗi khung hình).',
       's.cd.linuxListeningHint': 'Trên Linux, tính năng nghe có công tắc riêng, tắt theo mặc định: lựa chọn trước đó trên Windows không được tính. Khi bạn nghe và một widget Nghe âm thanh PC hiển thị trên màn hình điện thoại, agent truyền đầu ra mặc định bằng parec (chỉ PipeWire). Không có gì được ghi lại. Khay hệ thống của KDE Plasma hiển thị điều này như việc sử dụng micrô.',
@@ -10024,6 +10121,7 @@
       's.wh.payloadHintFull': 'Payload JSON có thể mang <code>value</code>, <code>title</code>, <code>sub</code>, <code>unit</code>, <code>icon</code>, <code>color</code>, <code>level</code> (ok / warn / error), <code>progress</code> (0&ndash;1 hoặc 0&ndash;100), <code>items</code> (một danh sách) và <code>ttl</code> (giây). Văn bản thuần hoặc một con số cũng dùng được. Thông báo nhận <code>title</code>, <code>text</code>, <code>level</code>, <code>vibrate</code>, <code>seconds</code>, <code>wake</code> (làm sáng màn hình ban đêm) và <code>page</code> (chuyển sang trang đó).',
     },
     zh: {
+      's.idx.nav': '设置',
       's.phoneMic.title': '手机麦克风',
       's.phoneMic.enable': '将手机的麦克风用作电脑麦克风',
       's.phoneMic.hint': '手机麦克风的声音会播放到虚拟音频线(如 VB-CABLE)中;应用选择音频线的另一端(CABLE Output)作为麦克风。“设置”会检查音频线,如缺少则从 GitHub 下载 scrcpy-server 5.0.1,然后开启麦克风。手机须通过 USB 连接。更多选项:高级 › JSON(phoneMic)。',
@@ -10401,7 +10499,7 @@
       's.nav.webhooks': 'Webhooks',
       's.nav.general': '常规',
       's.nav.advanced': '高级',
-      's.pages.lead': '每个页面是一个 12 × 6 的小部件网格。在左侧选择一个页面，在下方手机上排列其小部件并设置选项。拖动页面可重新排序；第一页是面板闲置时返回的主页。在手机上滑动、使用音量键，或点按某个圆点前往对应页面（也可在圆点上滑动手指来选择）；点按当前圆点或圆点旁的网格按钮，或长按页面的空白处，即可查看所有页面的概览。',
+      's.pages.lead': '每个页面是一个 12 × 6 的小组件网格。在左侧选择一个页面，在下方手机上排列其小组件并设置选项。拖动页面可重新排序；第一页是面板闲置时返回的主页。在手机上滑动、使用音量键，或点按某个圆点前往对应页面（也可在圆点上滑动手指来选择）；点按当前圆点或圆点旁的网格按钮，或长按页面的空白处，即可查看所有页面的概览。',
       's.pages.layout': '布局',
       's.pages.livePreview': '实时预览',
       's.pages.screen.phone': '手机',
@@ -10413,9 +10511,11 @@
       's.pages.uprightOwn': '此页面有自己的竖屏布局：竖屏时，小组件位于你在这里放置的位置。',
       's.pages.uprightReset': '恢复自动',
       's.pages.uprightLeftOff': '不在竖屏上：',
+      's.pages.landscapeLeftOff': '未在横屏显示：',
+      's.js.leaveOffLandscape': '横屏时不显示',
       's.js.leaveOffUpright': '竖屏时不显示',
       's.js.leaveOffUprightHint': '竖屏时不显示此小组件；它仍在横屏页面上',
-      's.pages.screenHint': '手机页面为 12 × 6。平板保留 12 列并增加行数，因此一页能放更多 Widget。位于前 6 行以下的 Widget 只在平板上显示；手机显示前 6 行。',
+      's.pages.screenHint': '手机页面为 12 × 6。平板保留 12 列并增加行数，因此一页能放更多小组件。位于前 6 行以下的小组件只在平板上显示；手机显示前 6 行。',
       's.lhm.checking': "正在检查传感器来源…",
       's.lhm.connected': "传感器来源已连接",
       's.lhm.unavailable': "传感器来源不可用",
@@ -10426,11 +10526,11 @@
       's.devBatteries.corsair': "读取 Corsair 设备电量",
       's.devBatteries.corsairHint': "在“设备电池”小组件上显示 Corsair 无线耳机、鼠标和键盘（默认关闭）。开启后，PhoneBox 会向它们的 USB 接收器或通过线缆连接的设备查询电量和充电状态。不会更改设备上的任何内容，iCUE 照常工作。",
       's.lhm.port': '端口',
-      's.pages.screenHidden': '有 {n} 个 Widget 位于此屏幕不显示的行。',
+      's.pages.screenHidden': '有 {n} 个小组件位于此屏幕不显示的行。',
       's.display.tabletRows': '平板上显示更多行',
-      's.display.tabletRowsHint': '横屏平板保留 12 列并增加行数（视屏幕约 8 到 10 行），因此一页能放更多 Widget；竖屏时可并排放 12 列。位于前 6 行以下的 Widget 只在平板上显示：手机会直接省略，没有任何提示。请先更新平板上的 PhoneBox 应用，旧版应用会把这些 Widget 挤到多出的行里。',
+      's.display.tabletRowsHint': '横屏平板保留 12 列并增加行数（视屏幕约 8 到 10 行），因此一页能放更多小组件；竖屏时可并排放 12 列。位于前 6 行以下的小组件只在平板上显示：手机会直接省略，没有任何提示。请先更新平板上的 PhoneBox 应用，旧版应用会把这些小组件挤到多出的行里。',
       's.pages.screenRowsVary': '实际行数取决于平板的屏幕，例如 1280 × 720 为 7 行，1200 × 800 为 9 行。',
-      's.shortcuts.lead': '「Shortcut grid」和「Big button」小部件显示的按键。点击按键进行编辑，拖动以重新排序。手机只发送按键 ID；命令不会离开这台电脑。',
+      's.shortcuts.lead': '「快捷方式网格」和「大按钮」小组件显示的按键。点击按键进行编辑，拖动以重新排序。手机只发送按键 ID；命令不会离开这台电脑。',
       's.rules.lead': '让面板对这台电脑上发生的事情做出反应：当 Claude 需要你时显示 AI 页面，播放内容时显示音乐页面，通话期间显示「直播中」标志。规则在其条件开始时触发；启用「仅在持续期间」后，条件结束时手机会回到原来的页面（推送的值也会被移除）。',
       's.rules.add': '添加规则',
       's.rules.pause1h': '暂停所有规则 1 小时',
@@ -10527,9 +10627,9 @@
       's.pageSwitch.title': '页面切换',
       's.pageSwitch.homePage': '主页面',
       's.phones.homeDefault': '与所有设备相同',
-      's.kiosk.title': '信息亭模式',
+      's.kiosk.title': '展台模式',
       's.battery.title': '电池养护',
-      's.opencode.hint': 'OpenCode 的权限请求和 agent 提问会在其后台服务运行时发送到手机。在您在这里打开之前保持关闭。“始终允许”会为项目保存所请求的模式，因此要等短暂倒计时后才能按下。',
+      's.opencode.hint': 'OpenCode 的权限请求和 agent 提问会在其后台服务运行时发送到手机。默认关闭，需在此开启后才会发送。“始终允许”会为项目保存所请求的模式，因此要等短暂倒计时后才能按下。',
       's.opencode.askOnPhone': '在手机上询问',
       's.opencode.sessions': '显示 OpenCode 会话',
       's.opencode.shareSessionTitles': '在手机上显示 OpenCode 会话标题（OpenCode 从对话中生成标题）',
@@ -10543,6 +10643,8 @@
       's.claude.extraDirsAdd': '＋ 添加账户',
       's.claude.hookTargets': '“安装钩子”和“移除钩子”会写入以下文件：',
       's.claude.hookTargetMissing': '找不到文件夹，已跳过',
+      's.claude.hookTargetStopped': '发行版未运行',
+      's.claude.wslHookHint': '在 WSL 中，只有使用镜像网络（.wslconfig 中的 networkingMode=mirrored）并在发行版中安装 curl，钩子才能连到 PhoneBox。',
       's.claude.hookRemoveFirst': '删除账户前请先移除钩子：“移除”只会作用于此处列出的文件夹。',
       's.cursor.watchWsl': '同时监视 WSL 中的 Cursor（通过 Remote - WSL 打开的项目；绝不会为此启动已停止的发行版）',
       's.display.wallpaper': '壁纸',
@@ -10576,7 +10678,7 @@
       's.updates.apply': '立即更新',
       's.updTop': '更新到 {v}',
       's.updTop.busy': '正在更新…',
-      's.webhooks.lead': '从脚本、CI 任务、Home Assistant、cron … 向面板推送数据。值显示在「Pushed value」小部件中（key = URL 的最后一段），通知显示在手机弹出消息和「Notifications」小部件中。值在重启后保留。',
+      's.webhooks.lead': '从脚本、CI 任务、Home Assistant、cron … 向面板推送数据。值显示在「推送值」小组件中（key = URL 的最后一段），通知显示在手机弹出消息和「通知」小组件中。值在重启后保留。',
       's.webhooks.tryIt': '试一试',
       's.webhooks.testNotify': '发送测试通知',
       's.webhooks.testPush': '推送测试值 ("demo")',
@@ -10586,7 +10688,7 @@
       's.webhooks.otherMachines': '来自其他设备',
       's.webhooks.currentValues': '当前值',
       's.webhooks.deleteAll': '全部删除',
-      's.adv.lead': '原始设置。「应用 JSON」将您的修改加载到表单；「保存」写入磁盘。',
+      's.adv.lead': '原始设置。「应用 JSON」将你的修改加载到表单；「保存」写入磁盘。',
       's.adv.applyJson': '应用 JSON',
       's.adv.download': '下载设置',
       's.adv.upload': '加载设置文件…',
@@ -11296,6 +11398,7 @@
       'Include cost overview card': 'Να εμφανίζεται κάρτα με σύνοψη κόστους',
       'Include the panel phone': 'Να περιλαμβάνεται και το τηλέφωνο-πάνελ',
       'Indicator dots': 'Κουκκίδες θέσης',
+      'Show humidity': 'Εμφάνιση υγρασίας',
       'Individual volume and mute controls for running applications.': 'Ξεχωριστή ένταση και σίγαση για κάθε εφαρμογή που τρέχει.',
       'Input volume and mute controls.': 'Ένταση και σίγαση της εισόδου ήχου.',
       'Internet radio': 'Διαδικτυακό ραδιόφωνο',
@@ -11643,6 +11746,7 @@
       'the microphone is in use': 'το μικρόφωνο είναι σε χρήση',
       'the camera is in use': 'η κάμερα είναι σε χρήση',
       'a calendar event is on': 'υπάρχει συμβάν στο ημερολόγιο',
+      'a calendar event starts in': 'ένα συμβάν ημερολογίου ξεκινά σε',
       'OBS is recording or streaming': 'το OBS κάνει εγγραφή ή μετάδοση',
       'the CPU is busy': 'η CPU είναι φορτωμένη',
       'the CPU temperature is above': 'η θερμοκρασία της CPU ξεπερνά',
@@ -12022,6 +12126,7 @@
       'Include cost overview card': 'Kèm thẻ tổng quan chi phí',
       'Include the panel phone': 'Kèm điện thoại panel',
       'Indicator dots': 'Chấm chỉ báo',
+      'Show humidity': 'Hiển thị độ ẩm',
       'Individual volume and mute controls for running applications.': 'Điều khiển âm lượng và tắt tiếng riêng cho từng ứng dụng đang chạy.',
       'Input volume and mute controls.': 'Điều khiển âm lượng đầu vào và tắt tiếng.',
       'Internet radio': 'Radio internet',
@@ -12373,6 +12478,7 @@
       'the microphone is in use': 'micro đang được dùng',
       'the camera is in use': 'camera đang được dùng',
       'a calendar event is on': 'có sự kiện lịch đang diễn ra',
+      'a calendar event starts in': 'sự kiện lịch bắt đầu sau',
       'OBS is recording or streaming': 'OBS đang ghi hoặc phát trực tiếp',
       'the CPU is busy': 'CPU đang bận',
       'the CPU temperature is above': 'nhiệt độ CPU vượt quá',
@@ -12740,6 +12846,7 @@
       'Include cost overview card': 'Incluir cartão de visão geral de custos',
       'Include the panel phone': 'Incluir o telefone do painel',
       'Indicator dots': 'Pontos indicadores',
+      'Show humidity': 'Mostrar a umidade',
       'Individual volume and mute controls for running applications.': 'Controles individuais de volume e mudo para aplicativos em execução.',
       'Input volume and mute controls.': 'Controles de volume e mudo de entrada.',
       'Internet radio': 'Rádio na internet',
@@ -13074,6 +13181,7 @@
       'the microphone is in use': 'o microfone está em uso',
       'the camera is in use': 'a câmera está em uso',
       'a calendar event is on': 'há um evento de calendário em andamento',
+      'a calendar event starts in': 'um evento de calendário começa em',
       'OBS is recording or streaming': 'o OBS está gravando ou transmitindo',
       'the CPU is busy': 'a CPU está ocupada',
       'the CPU temperature is above': 'a temperatura da CPU passa de',
@@ -14124,6 +14232,359 @@
   };
   for (const [lang, entries] of Object.entries(WATER_CATALOG)) {
     CATALOG[lang] = { ...CATALOG[lang], ...entries };
+  }
+
+  // Next alarm widget (widgets/time.js): the phone's next Clock alarm
+  const ALARM_STRINGS = {
+    "tr": {
+      "catalog": {
+        "Next alarm": "Sonraki alarm",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Telefonun bir sonraki alarmı (durum çubuğundaki), geri sayımla; onu kuran uygulamada açmak için dokunun, alarm eklemek için +. Yalnızca telefon uygulamasında.",
+        "Title (empty = Next alarm)": "Başlık (boş = Sonraki alarm)",
+        "Show the time left": "Kalan süreyi göster"
+      },
+      "panel": {
+        "Next alarm": "Sonraki alarm",
+        "New alarm": "Yeni alarm",
+        "Only in the phone app": "Yalnızca telefon uygulamasında",
+        "No alarm set": "Alarm kurulu değil",
+        "Tap to open the Clock app": "Saat uygulamasını açmak için dokunun"
+      }
+    },
+    "de": {
+      "catalog": {
+        "Next alarm": "Nächster Wecker",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Der nächste Wecker des Telefons (der in der Statusleiste), mit Countdown; tippen öffnet ihn in der App, die ihn gestellt hat, + fügt einen Wecker hinzu. Nur in der Telefon-App.",
+        "Title (empty = Next alarm)": "Titel (leer = Nächster Wecker)",
+        "Show the time left": "Verbleibende Zeit anzeigen"
+      },
+      "panel": {
+        "Next alarm": "Nächster Wecker",
+        "New alarm": "Neuer Wecker",
+        "Only in the phone app": "Nur in der Telefon-App",
+        "No alarm set": "Kein Wecker gestellt",
+        "Tap to open the Clock app": "Tippen, um die Uhr-App zu öffnen"
+      }
+    },
+    "fr": {
+      "catalog": {
+        "Next alarm": "Prochaine alarme",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "La prochaine alarme du téléphone (celle de la barre d'état), avec un compte à rebours ; touchez pour l'ouvrir dans l'app qui l'a réglée, + pour ajouter une alarme. Application téléphone uniquement.",
+        "Title (empty = Next alarm)": "Titre (vide = Prochaine alarme)",
+        "Show the time left": "Afficher le temps restant"
+      },
+      "panel": {
+        "Next alarm": "Prochaine alarme",
+        "New alarm": "Nouvelle alarme",
+        "Only in the phone app": "Uniquement dans l'application du téléphone",
+        "No alarm set": "Aucune alarme",
+        "Tap to open the Clock app": "Touchez pour ouvrir l'Horloge"
+      }
+    },
+    "es": {
+      "catalog": {
+        "Next alarm": "Próxima alarma",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "La próxima alarma del teléfono (la de la barra de estado), con cuenta atrás; toca para abrirla en la app que la programó, + para añadir una alarma. Solo en la app del teléfono.",
+        "Title (empty = Next alarm)": "Título (vacío = Próxima alarma)",
+        "Show the time left": "Mostrar el tiempo restante"
+      },
+      "panel": {
+        "Next alarm": "Próxima alarma",
+        "New alarm": "Nueva alarma",
+        "Only in the phone app": "Solo en la app del teléfono",
+        "No alarm set": "Ninguna alarma configurada",
+        "Tap to open the Clock app": "Toca para abrir la app Reloj"
+      }
+    },
+    "it": {
+      "catalog": {
+        "Next alarm": "Prossima sveglia",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "La prossima sveglia del telefono (quella nella barra di stato), con conto alla rovescia; tocca per aprirla nell'app che l'ha impostata, + per aggiungere una sveglia. Solo nell'app del telefono.",
+        "Title (empty = Next alarm)": "Titolo (vuoto = Prossima sveglia)",
+        "Show the time left": "Mostra il tempo rimanente"
+      },
+      "panel": {
+        "Next alarm": "Prossima sveglia",
+        "New alarm": "Nuova sveglia",
+        "Only in the phone app": "Solo nell'app del telefono",
+        "No alarm set": "Nessuna sveglia impostata",
+        "Tap to open the Clock app": "Tocca per aprire l'app Orologio"
+      }
+    },
+    "pt": {
+      "catalog": {
+        "Next alarm": "Próximo alarme",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "O próximo alarme do telemóvel (o da barra de estado), com contagem decrescente; toque para o abrir na app que o definiu, + para adicionar um alarme. Só na app do telemóvel.",
+        "Title (empty = Next alarm)": "Título (vazio = Próximo alarme)",
+        "Show the time left": "Mostrar o tempo restante"
+      },
+      "panel": {
+        "Next alarm": "Próximo alarme",
+        "New alarm": "Novo alarme",
+        "Only in the phone app": "Apenas na app do telemóvel",
+        "No alarm set": "Nenhum alarme definido",
+        "Tap to open the Clock app": "Toque para abrir a app Relógio"
+      }
+    },
+    "pt-BR": {
+      "catalog": {
+        "Next alarm": "Próximo alarme",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "O próximo alarme do celular (o da barra de status), com contagem regressiva; toque para abri-lo no app que o definiu, + para adicionar um alarme. Só no app do celular.",
+        "Title (empty = Next alarm)": "Título (vazio = Próximo alarme)",
+        "Show the time left": "Mostrar o tempo restante"
+      },
+      "panel": {
+        "Next alarm": "Próximo alarme",
+        "New alarm": "Novo alarme",
+        "Only in the phone app": "Somente no app do celular",
+        "No alarm set": "Nenhum alarme definido",
+        "Tap to open the Clock app": "Toque para abrir o app Relógio"
+      }
+    },
+    "ro": {
+      "catalog": {
+        "Next alarm": "Următoarea alarmă",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Următoarea alarmă a telefonului (cea din bara de stare), cu numărătoare inversă; atinge pentru a o deschide în aplicația care a setat-o, + pentru a adăuga o alarmă. Doar în aplicația pentru telefon.",
+        "Title (empty = Next alarm)": "Titlu (gol = Următoarea alarmă)",
+        "Show the time left": "Afișează timpul rămas"
+      },
+      "panel": {
+        "Next alarm": "Următoarea alarmă",
+        "New alarm": "Alarmă nouă",
+        "Only in the phone app": "Doar în aplicația telefonului",
+        "No alarm set": "Nicio alarmă setată",
+        "Tap to open the Clock app": "Atingeți pentru a deschide aplicația Ceas"
+      }
+    },
+    "nl": {
+      "catalog": {
+        "Next alarm": "Volgende wekker",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Het volgende alarm van de telefoon (dat in de statusbalk), met aftelling; tik om het te openen in de app die het heeft ingesteld, + om een alarm toe te voegen. Alleen in de telefoonapp.",
+        "Title (empty = Next alarm)": "Titel (leeg = Volgende wekker)",
+        "Show the time left": "Resterende tijd tonen"
+      },
+      "panel": {
+        "Next alarm": "Volgende wekker",
+        "New alarm": "Nieuwe wekker",
+        "Only in the phone app": "Alleen in de telefoonapp",
+        "No alarm set": "Geen wekker ingesteld",
+        "Tap to open the Clock app": "Tik om de Klok-app te openen"
+      }
+    },
+    "pl": {
+      "catalog": {
+        "Next alarm": "Następny alarm",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Następny alarm telefonu (ten z paska stanu), z odliczaniem; dotknij, aby otworzyć go w aplikacji, która go ustawiła, + aby dodać alarm. Tylko w aplikacji na telefonie.",
+        "Title (empty = Next alarm)": "Tytuł (pusty = Następny alarm)",
+        "Show the time left": "Pokaż pozostały czas"
+      },
+      "panel": {
+        "Next alarm": "Następny alarm",
+        "New alarm": "Nowy alarm",
+        "Only in the phone app": "Tylko w aplikacji na telefonie",
+        "No alarm set": "Brak ustawionego alarmu",
+        "Tap to open the Clock app": "Dotknij, aby otworzyć Zegar"
+      }
+    },
+    "ru": {
+      "catalog": {
+        "Next alarm": "Следующий будильник",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Следующий будильник телефона (тот, что в строке состояния), с обратным отсчётом; нажмите, чтобы открыть его в приложении, которое его установило, + — чтобы добавить будильник. Только в приложении на телефоне.",
+        "Title (empty = Next alarm)": "Заголовок (пусто = Следующий будильник)",
+        "Show the time left": "Показывать оставшееся время"
+      },
+      "panel": {
+        "Next alarm": "Следующий будильник",
+        "New alarm": "Новый будильник",
+        "Only in the phone app": "Только в приложении на телефоне",
+        "No alarm set": "Будильник не установлен",
+        "Tap to open the Clock app": "Нажмите, чтобы открыть «Часы»"
+      }
+    },
+    "el": {
+      "catalog": {
+        "Next alarm": "Επόμενο ξυπνητήρι",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Το επόμενο ξυπνητήρι του τηλεφώνου (αυτό στη γραμμή κατάστασης), με αντίστροφη μέτρηση· πατήστε για να ανοίξει στην εφαρμογή που το όρισε, + για προσθήκη ξυπνητηριού. Μόνο στην εφαρμογή τηλεφώνου.",
+        "Title (empty = Next alarm)": "Τίτλος (κενό = Επόμενο ξυπνητήρι)",
+        "Show the time left": "Εμφάνιση του χρόνου που απομένει"
+      },
+      "panel": {
+        "Next alarm": "Επόμενο ξυπνητήρι",
+        "New alarm": "Νέο ξυπνητήρι",
+        "Only in the phone app": "Μόνο στην εφαρμογή του τηλεφώνου",
+        "No alarm set": "Δεν έχει οριστεί ξυπνητήρι",
+        "Tap to open the Clock app": "Πατήστε για να ανοίξει το Ρολόι"
+      }
+    },
+    "vi": {
+      "catalog": {
+        "Next alarm": "Báo thức tiếp theo",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Báo thức tiếp theo của điện thoại (báo thức trên thanh trạng thái), kèm đếm ngược; chạm để mở trong ứng dụng đã đặt nó, + để thêm báo thức. Chỉ trong ứng dụng điện thoại.",
+        "Title (empty = Next alarm)": "Tiêu đề (để trống = Báo thức tiếp theo)",
+        "Show the time left": "Hiện thời gian còn lại"
+      },
+      "panel": {
+        "Next alarm": "Báo thức tiếp theo",
+        "New alarm": "Báo thức mới",
+        "Only in the phone app": "Chỉ có trong ứng dụng điện thoại",
+        "No alarm set": "Chưa đặt báo thức",
+        "Tap to open the Clock app": "Chạm để mở ứng dụng Đồng hồ"
+      }
+    },
+    "zh": {
+      "catalog": {
+        "Next alarm": "下一个闹钟",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "手机的下一个闹钟（状态栏中显示的那个），带倒计时；点按可在设置它的应用中打开，+ 添加闹钟。仅限手机应用。",
+        "Title (empty = Next alarm)": "标题（留空 = 下一个闹钟）",
+        "Show the time left": "显示剩余时间"
+      },
+      "panel": {
+        "Next alarm": "下一个闹钟",
+        "New alarm": "新建闹钟",
+        "Only in the phone app": "仅限手机应用",
+        "No alarm set": "未设置闹钟",
+        "Tap to open the Clock app": "轻触打开“时钟”应用"
+      }
+    },
+    "ja": {
+      "catalog": {
+        "Next alarm": "次のアラーム",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "スマートフォンの次のアラーム（ステータスバーに表示されるもの）とカウントダウン。タップでそのアラームを設定したアプリで開き、+ でアラームを追加します。スマートフォンアプリのみ。",
+        "Title (empty = Next alarm)": "タイトル（空 = 次のアラーム）",
+        "Show the time left": "残り時間を表示"
+      },
+      "panel": {
+        "Next alarm": "次のアラーム",
+        "New alarm": "新しいアラーム",
+        "Only in the phone app": "スマートフォンアプリのみ",
+        "No alarm set": "アラームは設定されていません",
+        "Tap to open the Clock app": "タップして時計アプリを開く"
+      }
+    },
+    "ko": {
+      "catalog": {
+        "Next alarm": "다음 알람",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "휴대전화의 다음 알람(상태 표시줄에 보이는 알람)과 남은 시간. 탭하면 알람을 설정한 앱에서 열리고 +로 알람을 추가합니다. 휴대전화 앱 전용.",
+        "Title (empty = Next alarm)": "제목 (비워 두면 = 다음 알람)",
+        "Show the time left": "남은 시간 표시"
+      },
+      "panel": {
+        "Next alarm": "다음 알람",
+        "New alarm": "새 알람",
+        "Only in the phone app": "휴대폰 앱 전용",
+        "No alarm set": "설정된 알람 없음",
+        "Tap to open the Clock app": "탭하여 시계 앱 열기"
+      }
+    },
+    "id": {
+      "catalog": {
+        "Next alarm": "Alarm berikutnya",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Alarm berikutnya di ponsel (yang ada di bilah status), dengan hitung mundur; ketuk untuk membukanya di aplikasi yang menyetelnya, + untuk menambah alarm. Hanya di aplikasi ponsel.",
+        "Title (empty = Next alarm)": "Judul (kosong = Alarm berikutnya)",
+        "Show the time left": "Tampilkan sisa waktu"
+      },
+      "panel": {
+        "Next alarm": "Alarm berikutnya",
+        "New alarm": "Alarm baru",
+        "Only in the phone app": "Hanya di aplikasi ponsel",
+        "No alarm set": "Tidak ada alarm",
+        "Tap to open the Clock app": "Ketuk untuk membuka aplikasi Jam"
+      }
+    },
+    "th": {
+      "catalog": {
+        "Next alarm": "การปลุกครั้งถัดไป",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "นาฬิกาปลุกถัดไปของโทรศัพท์ (อันที่แสดงในแถบสถานะ) พร้อมนับถอยหลัง แตะเพื่อเปิดในแอปที่ตั้งการปลุกนั้น กด + เพื่อเพิ่มการปลุก ใช้ได้เฉพาะในแอปโทรศัพท์",
+        "Title (empty = Next alarm)": "ชื่อ (ว่าง = การปลุกครั้งถัดไป)",
+        "Show the time left": "แสดงเวลาที่เหลือ"
+      },
+      "panel": {
+        "Next alarm": "การปลุกครั้งถัดไป",
+        "New alarm": "การปลุกใหม่",
+        "Only in the phone app": "เฉพาะในแอปโทรศัพท์",
+        "No alarm set": "ไม่ได้ตั้งการปลุก",
+        "Tap to open the Clock app": "แตะเพื่อเปิดแอปนาฬิกา"
+      }
+    },
+    "uk": {
+      "catalog": {
+        "Next alarm": "Наступний будильник",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Наступний будильник телефона (той, що в рядку стану), зі зворотним відліком; торкніться, щоб відкрити його в застосунку, який його встановив, + — щоб додати будильник. Лише в застосунку на телефоні.",
+        "Title (empty = Next alarm)": "Заголовок (порожньо = Наступний будильник)",
+        "Show the time left": "Показувати час, що залишився"
+      },
+      "panel": {
+        "Next alarm": "Наступний будильник",
+        "New alarm": "Новий будильник",
+        "Only in the phone app": "Лише в застосунку на телефоні",
+        "No alarm set": "Будильник не встановлено",
+        "Tap to open the Clock app": "Торкніться, щоб відкрити «Годинник»"
+      }
+    },
+    "hi": {
+      "catalog": {
+        "Next alarm": "अगला अलार्म",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "फ़ोन का अगला अलार्म (जो स्टेटस बार में दिखता है), उलटी गिनती के साथ; उसे सेट करने वाले ऐप में खोलने के लिए टैप करें, अलार्म जोड़ने के लिए +. केवल फ़ोन ऐप में.",
+        "Title (empty = Next alarm)": "शीर्षक (खाली = अगला अलार्म)",
+        "Show the time left": "बचा हुआ समय दिखाएँ"
+      },
+      "panel": {
+        "Next alarm": "अगला अलार्म",
+        "New alarm": "नया अलार्म",
+        "Only in the phone app": "केवल फ़ोन ऐप में",
+        "No alarm set": "कोई अलार्म सेट नहीं है",
+        "Tap to open the Clock app": "घड़ी ऐप खोलने के लिए टैप करें"
+      }
+    },
+    "cs": {
+      "catalog": {
+        "Next alarm": "Příští budík",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "Další budík telefonu (ten ve stavovém řádku) s odpočtem; klepnutím ho otevřete v aplikaci, která ho nastavila, + přidá budík. Jen v aplikaci v telefonu.",
+        "Title (empty = Next alarm)": "Název (prázdné = Příští budík)",
+        "Show the time left": "Zobrazit zbývající čas"
+      },
+      "panel": {
+        "Next alarm": "Příští budík",
+        "New alarm": "Nový budík",
+        "Only in the phone app": "Pouze v aplikaci telefonu",
+        "No alarm set": "Žádný budík není nastaven",
+        "Tap to open the Clock app": "Klepnutím otevřete aplikaci Hodiny"
+      }
+    },
+    "ar": {
+      "catalog": {
+        "Next alarm": "المنبّه التالي",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "المنبّه التالي في الهاتف (الظاهر في شريط الحالة) مع عدّ تنازلي؛ انقر لفتحه في التطبيق الذي ضبطه، و+ لإضافة منبّه. في تطبيق الهاتف فقط.",
+        "Title (empty = Next alarm)": "العنوان (فارغ = المنبّه التالي)",
+        "Show the time left": "إظهار الوقت المتبقي"
+      },
+      "panel": {
+        "Next alarm": "المنبّه التالي",
+        "New alarm": "منبّه جديد",
+        "Only in the phone app": "في تطبيق الهاتف فقط",
+        "No alarm set": "لا يوجد منبّه مضبوط",
+        "Tap to open the Clock app": "اضغط لفتح تطبيق الساعة"
+      }
+    },
+    "zh-Hant": {
+      "catalog": {
+        "Next alarm": "下一個鬧鐘",
+        "The phone's next alarm (the one in the status bar), with a countdown; tap to open it in the app that set it, + to add an alarm. Phone app only.": "手機的下一個鬧鐘（狀態列中顯示的那個），附倒數計時；輕觸可在設定它的 App 中開啟，按 + 新增鬧鐘。僅限手機 App。",
+        "Title (empty = Next alarm)": "標題（留空 = 下一個鬧鐘）",
+        "Show the time left": "顯示剩餘時間"
+      },
+      "panel": {
+        "Next alarm": "下一個鬧鐘",
+        "New alarm": "新增鬧鐘",
+        "Only in the phone app": "僅限手機 App",
+        "No alarm set": "未設定鬧鐘",
+        "Tap to open the Clock app": "輕觸開啟「時鐘」App"
+      }
+    }
+  };
+  for (const [lang, data] of Object.entries(ALARM_STRINGS)) {
+    CATALOG[lang] = { ...CATALOG[lang], ...data.catalog };
+    PANEL[lang] = { ...PANEL[lang], ...data.panel };
   }
 
   for (const [lang, data] of Object.entries(LOCALE_DATA)) {
@@ -16024,6 +16485,382 @@
   };
   for (const [lang, entries] of Object.entries(GUBA_CATALOG)) {
     CATALOG[lang] = { ...CATALOG[lang], ...entries };
+  }
+  // The Slack widget and its settings (docs/SLACK.md), in every language. "Slack" is a name and stays as it is; "desc" and
+  // "text" and "toast" are the widget's description and options in the catalog.
+  const SLACK_DESC = "Unread Slack mentions and direct messages: who wrote, where and when (needs a Slack app of your own and its user token; see docs/SLACK.md).";
+  const SLACK_TEXT = "Show message text";
+  const SLACK_TOAST = "Toast for new mentions and messages";
+  const SLACK_I18N = {
+    "en": {
+      "s.slack.enable": "Connect Slack (for the Slack widget)",
+      "s.slack.hint": "Create a Slack app of your own from the manifest in docs/SLACK.md, install it to your workspace and paste its User OAuth Token (it starts with xoxp-). The token is write-only: this page never shows it again. It stays on this computer, goes only to slack.com and never to the phone or the log. Step by step: docs/SLACK.md.",
+      "s.slack.token": "User OAuth Token",
+      "s.slack.removeToken": "Remove the saved token",
+      "s.slack.extraScopes": "This token has scopes the widget does not need: {scopes}. Make the app from the manifest in docs/SLACK.md.",
+      "w.slack.turnOn": "Connect Slack in Settings › General",
+      "w.slack.unread": "{count} unread",
+      "w.slack.stale": "Slack refresh failed; last update {age}",
+      "w.slack.none": "No unread mentions or direct messages"
+    },
+    "tr": {
+      "s.slack.enable": "Slack'i bağla (Slack bileşeni için)",
+      "s.slack.hint": "docs/SLACK.md içindeki manifestten kendi Slack uygulamanızı oluşturun, çalışma alanınıza yükleyin ve User OAuth Token değerini (xoxp- ile başlar) buraya yapıştırın. Belirteç yalnızca yazılabilir: bu sayfa onu bir daha göstermez. Bu bilgisayarda kalır, yalnızca slack.com'a gönderilir; telefona ya da günlüğe asla gitmez. Adım adım: docs/SLACK.md.",
+      "s.slack.token": "Kullanıcı belirteci (User OAuth Token)",
+      "s.slack.removeToken": "Kayıtlı belirteci kaldır",
+      "s.slack.extraScopes": "Bu belirteçte bileşenin ihtiyaç duymadığı kapsamlar var: {scopes}. Uygulamayı docs/SLACK.md içindeki manifestten oluşturun.",
+      "w.slack.turnOn": "Slack'i Ayarlar › Genel bölümünden bağlayın",
+      "w.slack.unread": "{count} okunmamış",
+      "w.slack.stale": "Slack yenilenemedi; son güncelleme: {age}",
+      "w.slack.none": "Okunmamış bahsetme veya doğrudan mesaj yok",
+      "desc": "Okunmamış Slack bahsetmeleri ve doğrudan mesajları: kimin yazdığı, nerede ve ne zaman (kendi Slack uygulamanız ve kullanıcı belirteci gerekir; bkz. docs/SLACK.md).",
+      "text": "Mesaj metnini göster",
+      "toast": "Yeni bahsetmeler ve mesajlar için bildirim göster"
+    },
+    "de": {
+      "s.slack.enable": "Slack verbinden (für das Slack-Widget)",
+      "s.slack.hint": "Erstelle aus dem Manifest in docs/SLACK.md eine eigene Slack-App, installiere sie in deinem Workspace und füge hier ihr User OAuth Token ein (es beginnt mit xoxp-). Das Token kann nur geschrieben werden: Diese Seite zeigt es nie wieder an. Es bleibt auf diesem Computer, geht nur an slack.com und nie an das Telefon oder ins Protokoll. Schritt für Schritt: docs/SLACK.md.",
+      "s.slack.token": "Benutzer-Token (User OAuth Token)",
+      "s.slack.removeToken": "Gespeichertes Token entfernen",
+      "s.slack.extraScopes": "Dieses Token hat Berechtigungen, die das Widget nicht braucht: {scopes}. Erstelle die App aus dem Manifest in docs/SLACK.md.",
+      "w.slack.turnOn": "Slack unter Einstellungen › Allgemein verbinden",
+      "w.slack.unread": "{count} ungelesen",
+      "w.slack.stale": "Slack-Aktualisierung fehlgeschlagen; zuletzt aktualisiert: {age}",
+      "w.slack.none": "Keine ungelesenen Erwähnungen oder Direktnachrichten",
+      "desc": "Ungelesene Slack-Erwähnungen und Direktnachrichten: wer geschrieben hat, wo und wann (benötigt eine eigene Slack-App und ihr Benutzer-Token; siehe docs/SLACK.md).",
+      "text": "Nachrichtentext anzeigen",
+      "toast": "Hinweis bei neuen Erwähnungen und Nachrichten"
+    },
+    "fr": {
+      "s.slack.enable": "Connecter Slack (pour le widget Slack)",
+      "s.slack.hint": "Créez votre propre application Slack à partir du manifeste de docs/SLACK.md, installez-la dans votre espace de travail et collez ici son User OAuth Token (il commence par xoxp-). Le jeton est en écriture seule : cette page ne l’affiche plus jamais. Il reste sur cet ordinateur, n’est envoyé qu’à slack.com, et jamais au téléphone ni au journal. Pas à pas : docs/SLACK.md.",
+      "s.slack.token": "Jeton utilisateur (User OAuth Token)",
+      "s.slack.removeToken": "Supprimer le jeton enregistré",
+      "s.slack.extraScopes": "Ce jeton a des portées dont le widget n’a pas besoin : {scopes}. Créez l’application à partir du manifeste de docs/SLACK.md.",
+      "w.slack.turnOn": "Connectez Slack dans Paramètres › Général",
+      "w.slack.unread": "{count} non lus",
+      "w.slack.stale": "Échec de l’actualisation Slack ; dernière mise à jour : {age}",
+      "w.slack.none": "Aucune mention ni aucun message direct non lu",
+      "desc": "Mentions et messages directs Slack non lus : qui a écrit, où et quand (nécessite votre propre application Slack et son jeton utilisateur ; voir docs/SLACK.md).",
+      "text": "Afficher le texte des messages",
+      "toast": "Notification pour les nouvelles mentions et les nouveaux messages"
+    },
+    "es": {
+      "s.slack.enable": "Conectar Slack (para el widget de Slack)",
+      "s.slack.hint": "Crea tu propia app de Slack a partir del manifiesto de docs/SLACK.md, instálala en tu espacio de trabajo y pega aquí su User OAuth Token (empieza por xoxp-). El token es de solo escritura: esta página no vuelve a mostrarlo. Se queda en este ordenador, solo se envía a slack.com y nunca al teléfono ni al registro. Paso a paso: docs/SLACK.md.",
+      "s.slack.token": "Token de usuario (User OAuth Token)",
+      "s.slack.removeToken": "Quitar el token guardado",
+      "s.slack.extraScopes": "Este token tiene permisos que el widget no necesita: {scopes}. Crea la app a partir del manifiesto de docs/SLACK.md.",
+      "w.slack.turnOn": "Conecta Slack en Ajustes › General",
+      "w.slack.unread": "{count} sin leer",
+      "w.slack.stale": "Falló la actualización de Slack; última actualización: {age}",
+      "w.slack.none": "No hay menciones ni mensajes directos sin leer",
+      "desc": "Menciones y mensajes directos de Slack sin leer: quién escribió, dónde y cuándo (requiere tu propia app de Slack y su token de usuario; consulta docs/SLACK.md).",
+      "text": "Mostrar el texto de los mensajes",
+      "toast": "Aviso de nuevas menciones y mensajes"
+    },
+    "it": {
+      "s.slack.enable": "Collega Slack (per il widget Slack)",
+      "s.slack.hint": "Crea una tua app Slack dal manifest in docs/SLACK.md, installala nel tuo workspace e incolla qui il suo User OAuth Token (inizia con xoxp-). Il token è di sola scrittura: questa pagina non lo mostra mai più. Resta su questo computer, viene inviato solo a slack.com e mai al telefono o al log. Passo passo: docs/SLACK.md.",
+      "s.slack.token": "Token utente (User OAuth Token)",
+      "s.slack.removeToken": "Rimuovi il token salvato",
+      "s.slack.extraScopes": "Questo token ha ambiti che al widget non servono: {scopes}. Crea l’app dal manifest in docs/SLACK.md.",
+      "w.slack.turnOn": "Collega Slack in Impostazioni › Generali",
+      "w.slack.unread": "{count} non letti",
+      "w.slack.stale": "Aggiornamento Slack non riuscito; ultimo aggiornamento: {age}",
+      "w.slack.none": "Nessuna menzione o messaggio diretto non letto",
+      "desc": "Menzioni e messaggi diretti Slack non letti: chi ha scritto, dove e quando (richiede una tua app Slack e il suo token utente; vedi docs/SLACK.md).",
+      "text": "Mostra il testo dei messaggi",
+      "toast": "Notifica per nuove menzioni e nuovi messaggi"
+    },
+    "pt": {
+      "s.slack.enable": "Ligar o Slack (para o widget do Slack)",
+      "s.slack.hint": "Crie a sua própria app do Slack a partir do manifesto em docs/SLACK.md, instale-a no seu espaço de trabalho e cole aqui o respetivo User OAuth Token (começa por xoxp-). O token é só de escrita: esta página nunca mais o mostra. Fica neste computador, só é enviado para slack.com e nunca para o telemóvel nem para o registo. Passo a passo: docs/SLACK.md.",
+      "s.slack.token": "Token de utilizador (User OAuth Token)",
+      "s.slack.removeToken": "Remover o token guardado",
+      "s.slack.extraScopes": "Este token tem âmbitos de que o widget não precisa: {scopes}. Crie a app a partir do manifesto em docs/SLACK.md.",
+      "w.slack.turnOn": "Ligue o Slack em Definições › Geral",
+      "w.slack.unread": "{count} por ler",
+      "w.slack.stale": "Falha ao atualizar o Slack; última atualização: {age}",
+      "w.slack.none": "Sem menções nem mensagens diretas por ler",
+      "desc": "Menções e mensagens diretas do Slack por ler: quem escreveu, onde e quando (requer uma app do Slack sua e o respetivo token de utilizador; ver docs/SLACK.md).",
+      "text": "Mostrar o texto das mensagens",
+      "toast": "Aviso de novas menções e mensagens"
+    },
+    "pt-BR": {
+      "s.slack.enable": "Conectar ao Slack (para o widget do Slack)",
+      "s.slack.hint": "Crie seu próprio app do Slack a partir do manifesto em docs/SLACK.md, instale-o no seu workspace e cole aqui o User OAuth Token dele (começa com xoxp-). O token é somente gravação: esta página nunca mais o mostra. Ele fica neste computador, vai só para slack.com e nunca para o telefone nem para o log. Passo a passo: docs/SLACK.md.",
+      "s.slack.token": "Token de usuário (User OAuth Token)",
+      "s.slack.removeToken": "Remover o token salvo",
+      "s.slack.extraScopes": "Este token tem escopos de que o widget não precisa: {scopes}. Crie o app a partir do manifesto em docs/SLACK.md.",
+      "w.slack.turnOn": "Conecte o Slack em Configurações › Geral",
+      "w.slack.unread": "{count} não lidas",
+      "w.slack.stale": "Falha ao atualizar o Slack; última atualização: {age}",
+      "w.slack.none": "Nenhuma menção ou mensagem direta não lida",
+      "desc": "Menções e mensagens diretas do Slack não lidas: quem escreveu, onde e quando (requer um app do Slack seu e o token de usuário dele; veja docs/SLACK.md).",
+      "text": "Mostrar o texto das mensagens",
+      "toast": "Aviso de novas menções e mensagens"
+    },
+    "ro": {
+      "s.slack.enable": "Conectează Slack (pentru widgetul Slack)",
+      "s.slack.hint": "Creează-ți propria aplicație Slack din manifestul din docs/SLACK.md, instaleaz-o în spațiul tău de lucru și lipește aici User OAuth Token-ul ei (începe cu xoxp-). Tokenul poate fi doar scris: această pagină nu îl mai afișează niciodată. Rămâne pe acest computer, merge doar la slack.com și niciodată la telefon sau în jurnal. Pas cu pas: docs/SLACK.md.",
+      "s.slack.token": "Token de utilizator (User OAuth Token)",
+      "s.slack.removeToken": "Elimină tokenul salvat",
+      "s.slack.extraScopes": "Acest token are permisiuni de care widgetul nu are nevoie: {scopes}. Creează aplicația din manifestul din docs/SLACK.md.",
+      "w.slack.turnOn": "Conectează Slack în Setări › General",
+      "w.slack.unread": "{count} necitite",
+      "w.slack.stale": "Reîmprospătarea Slack a eșuat; ultima actualizare: {age}",
+      "w.slack.none": "Nicio mențiune sau mesaj direct necitit",
+      "desc": "Mențiuni și mesaje directe Slack necitite: cine a scris, unde și când (necesită o aplicație Slack proprie și tokenul ei de utilizator; vezi docs/SLACK.md).",
+      "text": "Afișează textul mesajelor",
+      "toast": "Notificare pentru mențiuni și mesaje noi"
+    },
+    "nl": {
+      "s.slack.enable": "Slack verbinden (voor de Slack-widget)",
+      "s.slack.hint": "Maak met het manifest in docs/SLACK.md je eigen Slack-app, installeer die in je workspace en plak hier het User OAuth Token ervan (begint met xoxp-). Het token is alleen-schrijven: deze pagina toont het nooit meer. Het blijft op deze computer, gaat alleen naar slack.com en nooit naar de telefoon of het logboek. Stap voor stap: docs/SLACK.md.",
+      "s.slack.token": "Gebruikerstoken (User OAuth Token)",
+      "s.slack.removeToken": "Opgeslagen token verwijderen",
+      "s.slack.extraScopes": "Dit token heeft scopes die de widget niet nodig heeft: {scopes}. Maak de app met het manifest in docs/SLACK.md.",
+      "w.slack.turnOn": "Verbind Slack via Instellingen › Algemeen",
+      "w.slack.unread": "{count} ongelezen",
+      "w.slack.stale": "Slack vernieuwen mislukt; laatst bijgewerkt: {age}",
+      "w.slack.none": "Geen ongelezen vermeldingen of directe berichten",
+      "desc": "Ongelezen Slack-vermeldingen en directe berichten: wie schreef, waar en wanneer (vereist een eigen Slack-app en het gebruikerstoken ervan; zie docs/SLACK.md).",
+      "text": "Berichttekst tonen",
+      "toast": "Melding bij nieuwe vermeldingen en berichten"
+    },
+    "pl": {
+      "s.slack.enable": "Połącz Slack (dla widżetu Slack)",
+      "s.slack.hint": "Utwórz własną aplikację Slack z manifestu w docs/SLACK.md, zainstaluj ją w swoim obszarze roboczym i wklej tutaj jej User OAuth Token (zaczyna się od xoxp-). Token jest tylko do zapisu: ta strona nigdy więcej go nie pokaże. Zostaje na tym komputerze, trafia tylko do slack.com i nigdy do telefonu ani do dziennika. Krok po kroku: docs/SLACK.md.",
+      "s.slack.token": "Token użytkownika (User OAuth Token)",
+      "s.slack.removeToken": "Usuń zapisany token",
+      "s.slack.extraScopes": "Ten token ma zakresy, których widżet nie potrzebuje: {scopes}. Utwórz aplikację z manifestu w docs/SLACK.md.",
+      "w.slack.turnOn": "Połącz Slack w Ustawienia › Ogólne",
+      "w.slack.unread": "Nieprzeczytane: {count}",
+      "w.slack.stale": "Odświeżanie Slack nie powiodło się; ostatnia aktualizacja: {age}",
+      "w.slack.none": "Brak nieprzeczytanych wzmianek i wiadomości bezpośrednich",
+      "desc": "Nieprzeczytane wzmianki i wiadomości bezpośrednie ze Slacka: kto napisał, gdzie i kiedy (wymaga własnej aplikacji Slack i jej tokenu użytkownika; zobacz docs/SLACK.md).",
+      "text": "Pokazuj treść wiadomości",
+      "toast": "Powiadomienie o nowych wzmiankach i wiadomościach"
+    },
+    "ru": {
+      "s.slack.enable": "Подключить Slack (для виджета Slack)",
+      "s.slack.hint": "Создайте собственное приложение Slack по манифесту из docs/SLACK.md, установите его в своё рабочее пространство и вставьте сюда его User OAuth Token (начинается с xoxp-). Токен можно только записать: эта страница больше никогда его не покажет. Он остаётся на этом компьютере, отправляется только на slack.com и никогда не попадает на телефон или в журнал. Пошагово: docs/SLACK.md.",
+      "s.slack.token": "Токен пользователя (User OAuth Token)",
+      "s.slack.removeToken": "Удалить сохранённый токен",
+      "s.slack.extraScopes": "У этого токена есть разрешения, которые виджету не нужны: {scopes}. Создайте приложение из манифеста в docs/SLACK.md.",
+      "w.slack.turnOn": "Подключите Slack в Настройки › Общие",
+      "w.slack.unread": "Непрочитанных: {count}",
+      "w.slack.stale": "Не удалось обновить Slack; последнее обновление: {age}",
+      "w.slack.none": "Нет непрочитанных упоминаний и личных сообщений",
+      "desc": "Непрочитанные упоминания и личные сообщения Slack: кто написал, где и когда (нужно собственное приложение Slack и его токен пользователя; см. docs/SLACK.md).",
+      "text": "Показывать текст сообщений",
+      "toast": "Уведомление о новых упоминаниях и сообщениях"
+    },
+    "el": {
+      "s.slack.enable": "Σύνδεση Slack (για το widget Slack)",
+      "s.slack.hint": "Δημιούργησε τη δική σου εφαρμογή Slack από το manifest στο docs/SLACK.md, εγκατάστησέ τη στο workspace σου και επικόλλησε εδώ το User OAuth Token της (ξεκινά με xoxp-). Το token γράφεται μόνο: αυτή η σελίδα δεν το ξαναδείχνει ποτέ. Μένει σε αυτόν τον υπολογιστή, πηγαίνει μόνο στο slack.com και ποτέ στο τηλέφωνο ή στο αρχείο καταγραφής. Βήμα προς βήμα: docs/SLACK.md.",
+      "s.slack.token": "Token χρήστη (User OAuth Token)",
+      "s.slack.removeToken": "Αφαίρεση του αποθηκευμένου token",
+      "s.slack.extraScopes": "Αυτό το token έχει δικαιώματα που δεν χρειάζεται το widget: {scopes}. Δημιούργησε την εφαρμογή από το manifest στο docs/SLACK.md.",
+      "w.slack.turnOn": "Ενεργοποίησε το Slack στις Ρυθμίσεις › Γενικά",
+      "w.slack.unread": "{count} μη αναγνωσμένα",
+      "w.slack.stale": "Αποτυχία ενημέρωσης Slack· τελευταία ενημέρωση: {age}",
+      "w.slack.none": "Καμία μη αναγνωσμένη αναφορά ή άμεσο μήνυμα",
+      "desc": "Μη αναγνωσμένες αναφορές και άμεσα μηνύματα Slack: ποιος έγραψε, πού και πότε (χρειάζεται δική σου εφαρμογή Slack και το token χρήστη της· δες docs/SLACK.md).",
+      "text": "Εμφάνιση κειμένου μηνυμάτων",
+      "toast": "Ειδοποίηση για νέες αναφορές και μηνύματα"
+    },
+    "vi": {
+      "s.slack.enable": "Kết nối Slack (cho tiện ích Slack)",
+      "s.slack.hint": "Tạo ứng dụng Slack của riêng bạn từ manifest trong docs/SLACK.md, cài nó vào workspace của bạn rồi dán User OAuth Token của nó vào đây (bắt đầu bằng xoxp-). Token chỉ ghi: trang này sẽ không bao giờ hiển thị lại. Token nằm trên máy tính này, chỉ được gửi tới slack.com và không bao giờ tới điện thoại hay nhật ký. Hướng dẫn từng bước: docs/SLACK.md.",
+      "s.slack.token": "Token người dùng (User OAuth Token)",
+      "s.slack.removeToken": "Xóa token đã lưu",
+      "s.slack.extraScopes": "Token này có các phạm vi mà tiện ích không cần: {scopes}. Hãy tạo ứng dụng từ manifest trong docs/SLACK.md.",
+      "w.slack.turnOn": "Bật Slack trong Cài đặt › Chung",
+      "w.slack.unread": "{count} chưa đọc",
+      "w.slack.stale": "Không thể làm mới Slack; cập nhật lần cuối: {age}",
+      "w.slack.none": "Không có lượt nhắc hay tin nhắn trực tiếp chưa đọc",
+      "desc": "Lượt nhắc và tin nhắn trực tiếp Slack chưa đọc: ai viết, ở đâu và khi nào (cần ứng dụng Slack của riêng bạn và token người dùng của nó; xem docs/SLACK.md).",
+      "text": "Hiện nội dung tin nhắn",
+      "toast": "Thông báo khi có lượt nhắc và tin nhắn mới"
+    },
+    "zh": {
+      "s.slack.enable": "连接 Slack（用于 Slack 小组件）",
+      "s.slack.hint": "用 docs/SLACK.md 中的清单创建你自己的 Slack 应用，把它安装到你的工作区，然后在这里粘贴它的 User OAuth Token（以 xoxp- 开头）。令牌只能写入：此页面不会再显示它。它保留在此电脑上，只发送到 slack.com，绝不会发送到手机或写入日志。分步说明：docs/SLACK.md。",
+      "s.slack.token": "用户令牌（User OAuth Token）",
+      "s.slack.removeToken": "删除已保存的令牌",
+      "s.slack.extraScopes": "此令牌有小组件不需要的权限范围：{scopes}。请用 docs/SLACK.md 中的清单创建应用。",
+      "w.slack.turnOn": "请在 设置 › 常规 中连接 Slack",
+      "w.slack.unread": "{count} 条未读",
+      "w.slack.stale": "Slack 刷新失败；上次更新：{age}",
+      "w.slack.none": "没有未读的提及或私信",
+      "desc": "未读的 Slack 提及和私信：谁发的、在哪里和时间（需要你自己的 Slack 应用及其用户令牌；见 docs/SLACK.md）。",
+      "text": "显示消息文字",
+      "toast": "有新的提及和消息时弹出通知"
+    },
+    "ja": {
+      "s.slack.enable": "Slack を接続 (Slack ウィジェット用)",
+      "s.slack.hint": "docs/SLACK.md のマニフェストから自分用の Slack アプリを作成し、ワークスペースにインストールして、その User OAuth Token (xoxp- で始まる) をここに貼り付けます。トークンは書き込み専用です。このページで再び表示されることはありません。トークンはこのコンピューターに保存され、slack.com にだけ送られ、スマートフォンやログには送られません。手順: docs/SLACK.md。",
+      "s.slack.token": "ユーザートークン (User OAuth Token)",
+      "s.slack.removeToken": "保存済みのトークンを削除",
+      "s.slack.extraScopes": "このトークンにはウィジェットに不要なスコープがあります: {scopes}。docs/SLACK.md のマニフェストからアプリを作成してください。",
+      "w.slack.turnOn": "設定 › 一般 で Slack を接続",
+      "w.slack.unread": "未読 {count} 件",
+      "w.slack.stale": "Slack の更新に失敗しました。最終更新: {age}",
+      "w.slack.none": "未読のメンションやダイレクトメッセージはありません",
+      "desc": "未読の Slack メンションとダイレクトメッセージ: 送信者、場所、時刻 (自分の Slack アプリとそのユーザートークンが必要です。docs/SLACK.md を参照)。",
+      "text": "メッセージ本文を表示",
+      "toast": "新しいメンションとメッセージを通知"
+    },
+    "ko": {
+      "s.slack.enable": "Slack 연결 (Slack 위젯용)",
+      "s.slack.hint": "docs/SLACK.md의 매니페스트로 나만의 Slack 앱을 만들고 워크스페이스에 설치한 다음, 해당 앱의 User OAuth Token(xoxp-로 시작)을 여기에 붙여 넣으세요. 토큰은 쓰기 전용이라 이 페이지에 다시 표시되지 않습니다. 토큰은 이 컴퓨터에 남고 slack.com으로만 전송되며, 휴대폰이나 로그로는 절대 전송되지 않습니다. 단계별 안내: docs/SLACK.md.",
+      "s.slack.token": "사용자 토큰 (User OAuth Token)",
+      "s.slack.removeToken": "저장된 토큰 삭제",
+      "s.slack.extraScopes": "이 토큰에는 위젯에 필요 없는 범위가 있습니다: {scopes}. docs/SLACK.md의 매니페스트로 앱을 만드세요.",
+      "w.slack.turnOn": "설정 › 일반에서 Slack 연결",
+      "w.slack.unread": "읽지 않음 {count}개",
+      "w.slack.stale": "Slack 새로 고침 실패; 마지막 업데이트: {age}",
+      "w.slack.none": "읽지 않은 멘션이나 다이렉트 메시지가 없습니다",
+      "desc": "읽지 않은 Slack 멘션과 다이렉트 메시지: 보낸 사람, 위치, 시간 (나만의 Slack 앱과 사용자 토큰 필요; docs/SLACK.md 참조).",
+      "text": "메시지 내용 표시",
+      "toast": "새 멘션과 메시지 알림 표시"
+    },
+    "id": {
+      "s.slack.enable": "Sambungkan Slack (untuk widget Slack)",
+      "s.slack.hint": "Buat aplikasi Slack milik Anda sendiri dari manifes di docs/SLACK.md, pasang ke workspace Anda, lalu tempelkan User OAuth Token-nya di sini (diawali xoxp-). Token hanya dapat ditulis: halaman ini tidak akan menampilkannya lagi. Token tetap di komputer ini, hanya dikirim ke slack.com dan tidak pernah ke ponsel atau log. Langkah demi langkah: docs/SLACK.md.",
+      "s.slack.token": "Token pengguna (User OAuth Token)",
+      "s.slack.removeToken": "Hapus token tersimpan",
+      "s.slack.extraScopes": "Token ini memiliki cakupan yang tidak diperlukan widget: {scopes}. Buat aplikasi dari manifes di docs/SLACK.md.",
+      "w.slack.turnOn": "Sambungkan Slack di Pengaturan › Umum",
+      "w.slack.unread": "{count} belum dibaca",
+      "w.slack.stale": "Gagal menyegarkan Slack; pembaruan terakhir: {age}",
+      "w.slack.none": "Tidak ada sebutan atau pesan langsung yang belum dibaca",
+      "desc": "Sebutan dan pesan langsung Slack yang belum dibaca: siapa yang menulis, di mana, dan kapan (memerlukan aplikasi Slack milik Anda dan token penggunanya; lihat docs/SLACK.md).",
+      "text": "Tampilkan teks pesan",
+      "toast": "Notifikasi untuk sebutan dan pesan baru"
+    },
+    "th": {
+      "s.slack.enable": "เชื่อมต่อ Slack (สำหรับวิดเจ็ต Slack)",
+      "s.slack.hint": "สร้างแอป Slack ของคุณเองจาก manifest ใน docs/SLACK.md ติดตั้งลงในเวิร์กสเปซของคุณ แล้ววาง User OAuth Token ของแอปนั้นที่นี่ (ขึ้นต้นด้วย xoxp-) โทเค็นเขียนได้อย่างเดียว หน้านี้จะไม่แสดงโทเค็นอีก โทเค็นอยู่บนคอมพิวเตอร์เครื่องนี้ ส่งไปยัง slack.com เท่านั้น และไม่ส่งไปยังโทรศัพท์หรือบันทึกเลย ทีละขั้นตอน: docs/SLACK.md",
+      "s.slack.token": "โทเค็นผู้ใช้ (User OAuth Token)",
+      "s.slack.removeToken": "ลบโทเค็นที่บันทึกไว้",
+      "s.slack.extraScopes": "โทเค็นนี้มีขอบเขตที่วิดเจ็ตไม่ต้องใช้: {scopes} สร้างแอปจากแมนิเฟสต์ใน docs/SLACK.md",
+      "w.slack.turnOn": "เชื่อมต่อ Slack ใน การตั้งค่า › ทั่วไป",
+      "w.slack.unread": "ยังไม่ได้อ่าน {count}",
+      "w.slack.stale": "รีเฟรช Slack ไม่สำเร็จ อัปเดตล่าสุด: {age}",
+      "w.slack.none": "ไม่มีการกล่าวถึงหรือข้อความส่วนตัวที่ยังไม่ได้อ่าน",
+      "desc": "การกล่าวถึงและข้อความส่วนตัวใน Slack ที่ยังไม่ได้อ่าน: ใครเขียน ที่ไหน และเมื่อใด (ต้องใช้แอป Slack ของคุณเองและโทเค็นผู้ใช้ของแอป ดู docs/SLACK.md)",
+      "text": "แสดงเนื้อหาข้อความ",
+      "toast": "แจ้งเตือนเมื่อมีการกล่าวถึงและข้อความใหม่"
+    },
+    "uk": {
+      "s.slack.enable": "Підключити Slack (для віджета Slack)",
+      "s.slack.hint": "Створіть власний застосунок Slack з маніфесту в docs/SLACK.md, установіть його у свій робочий простір і вставте сюди його User OAuth Token (починається з xoxp-). Токен можна лише записати: ця сторінка більше ніколи його не покаже. Він залишається на цьому комп’ютері, надсилається лише на slack.com і ніколи не потрапляє на телефон чи в журнал. Крок за кроком: docs/SLACK.md.",
+      "s.slack.token": "Токен користувача (User OAuth Token)",
+      "s.slack.removeToken": "Видалити збережений токен",
+      "s.slack.extraScopes": "Цей токен має дозволи, які віджету не потрібні: {scopes}. Створіть застосунок із маніфесту в docs/SLACK.md.",
+      "w.slack.turnOn": "Підключіть Slack у Параметри › Загальні",
+      "w.slack.unread": "Непрочитаних: {count}",
+      "w.slack.stale": "Не вдалося оновити Slack; останнє оновлення: {age}",
+      "w.slack.none": "Немає непрочитаних згадок чи особистих повідомлень",
+      "desc": "Непрочитані згадки й особисті повідомлення Slack: хто написав, де і коли (потрібен власний застосунок Slack і його токен користувача; див. docs/SLACK.md).",
+      "text": "Показувати текст повідомлень",
+      "toast": "Сповіщення про нові згадки й повідомлення"
+    },
+    "hi": {
+      "s.slack.enable": "Slack जोड़ें (Slack विजेट के लिए)",
+      "s.slack.hint": "docs/SLACK.md के मैनिफ़ेस्ट से अपना खुद का Slack ऐप बनाएँ, उसे अपने वर्कस्पेस में इंस्टॉल करें और उसका User OAuth Token (xoxp- से शुरू होता है) यहाँ चिपकाएँ। टोकन केवल लिखा जा सकता है: यह पेज उसे फिर कभी नहीं दिखाता। यह इसी कंप्यूटर पर रहता है, केवल slack.com पर जाता है और कभी फ़ोन या लॉग में नहीं जाता। चरण दर चरण: docs/SLACK.md.",
+      "s.slack.token": "उपयोगकर्ता टोकन (User OAuth Token)",
+      "s.slack.removeToken": "सहेजा गया टोकन हटाएँ",
+      "s.slack.extraScopes": "इस टोकन में ऐसे स्कोप हैं जिनकी विजेट को ज़रूरत नहीं है: {scopes}। docs/SLACK.md के मैनिफ़ेस्ट से ऐप बनाएँ।",
+      "w.slack.turnOn": "सेटिंग्स › सामान्य में Slack जोड़ें",
+      "w.slack.unread": "{count} अपठित",
+      "w.slack.stale": "Slack रीफ़्रेश विफल; पिछला अपडेट: {age}",
+      "w.slack.none": "कोई अपठित उल्लेख या सीधा संदेश नहीं",
+      "desc": "अपठित Slack उल्लेख और सीधे संदेश: किसने लिखा, कहाँ और कब (आपका अपना Slack ऐप और उसका उपयोगकर्ता टोकन चाहिए; docs/SLACK.md देखें)।",
+      "text": "संदेश का पाठ दिखाएँ",
+      "toast": "नए उल्लेखों और संदेशों के लिए सूचना"
+    },
+    "cs": {
+      "s.slack.enable": "Připojit Slack (pro widget Slack)",
+      "s.slack.hint": "Vytvořte si vlastní aplikaci Slack z manifestu v docs/SLACK.md, nainstalujte ji do svého pracovního prostoru a vložte sem její User OAuth Token (začíná xoxp-). Token lze jen zapsat: tato stránka ho už nikdy nezobrazí. Zůstává v tomto počítači, posílá se jen na slack.com a nikdy do telefonu ani do protokolu. Krok za krokem: docs/SLACK.md.",
+      "s.slack.token": "Uživatelský token (User OAuth Token)",
+      "s.slack.removeToken": "Odebrat uložený token",
+      "s.slack.extraScopes": "Tento token má oprávnění, která widget nepotřebuje: {scopes}. Vytvořte aplikaci z manifestu v docs/SLACK.md.",
+      "w.slack.turnOn": "Připojte Slack v Nastavení › Obecné",
+      "w.slack.unread": "Nepřečtené: {count}",
+      "w.slack.stale": "Obnovení Slacku selhalo; poslední aktualizace: {age}",
+      "w.slack.none": "Žádné nepřečtené zmínky ani přímé zprávy",
+      "desc": "Nepřečtené zmínky a přímé zprávy ze Slacku: kdo psal, kde a kdy (vyžaduje vlastní aplikaci Slack a její uživatelský token; viz docs/SLACK.md).",
+      "text": "Zobrazit text zpráv",
+      "toast": "Upozornění na nové zmínky a zprávy"
+    },
+    "ar": {
+      "s.slack.enable": "الاتصال بـ Slack (لعنصر Slack)",
+      "s.slack.hint": "أنشئ تطبيق Slack خاصًا بك من الملف التعريفي في docs/SLACK.md، وثبّته في مساحة عملك، ثم الصق هنا رمز User OAuth Token الخاص به (يبدأ بـ xoxp-). الرمز للكتابة فقط: لن تعرضه هذه الصفحة مرة أخرى. يبقى على هذا الكمبيوتر، ولا يُرسل إلا إلى slack.com، ولا يصل أبدًا إلى الهاتف أو السجل. الخطوات موضّحة في docs/SLACK.md.",
+      "s.slack.token": "رمز المستخدم (User OAuth Token)",
+      "s.slack.removeToken": "إزالة الرمز المحفوظ",
+      "s.slack.extraScopes": "لهذا الرمز صلاحيات لا يحتاجها العنصر: {scopes}. أنشئ التطبيق من الملف التعريفي في docs/SLACK.md.",
+      "w.slack.turnOn": "اتصل بـ Slack من الإعدادات › عام",
+      "w.slack.unread": "{count} غير مقروءة",
+      "w.slack.stale": "فشل تحديث Slack؛ آخر تحديث: {age}",
+      "w.slack.none": "لا توجد إشارات أو رسائل مباشرة غير مقروءة",
+      "desc": "إشارات Slack والرسائل المباشرة غير المقروءة: من كتب، وأين، ومتى (يتطلب تطبيق Slack خاصًا بك ورمز المستخدم الخاص به؛ راجع docs/SLACK.md).",
+      "text": "إظهار نص الرسائل",
+      "toast": "إشعار عند وصول إشارات ورسائل جديدة"
+    },
+    "zh-Hant": {
+      "s.slack.enable": "連線 Slack（用於 Slack 小工具）",
+      "s.slack.hint": "用 docs/SLACK.md 中的資訊清單建立你自己的 Slack 應用程式，安裝到你的工作區，然後在這裡貼上它的 User OAuth Token（以 xoxp- 開頭）。權杖只能寫入：此頁面不會再顯示它。它保留在這台電腦上，只會傳送到 slack.com，絕不會傳到手機或寫入記錄檔。逐步說明：docs/SLACK.md。",
+      "s.slack.token": "使用者權杖（User OAuth Token）",
+      "s.slack.removeToken": "移除已儲存的權杖",
+      "s.slack.extraScopes": "此權杖有小工具不需要的權限範圍：{scopes}。請用 docs/SLACK.md 中的資訊清單建立應用程式。",
+      "w.slack.turnOn": "請在 設定 › 一般 中連線 Slack",
+      "w.slack.unread": "{count} 則未讀",
+      "w.slack.stale": "Slack 重新整理失敗；上次更新：{age}",
+      "w.slack.none": "沒有未讀的提及或私訊",
+      "desc": "未讀的 Slack 提及與私訊：誰傳的、在哪裡和時間（需要你自己的 Slack 應用程式及其使用者權杖；見 docs/SLACK.md）。",
+      "text": "顯示訊息文字",
+      "toast": "有新的提及和訊息時跳出通知"
+    }
+  };
+  for (const [lang, { desc, text, toast, ...strings }] of Object.entries(SLACK_I18N)) {
+    STRINGS[lang] = Object.assign(STRINGS[lang] || {}, strings, { 's.slack.title': 'Slack', 'w.slack.title': 'Slack' });
+    if (desc) CATALOG[lang] = { ...CATALOG[lang], Slack: 'Slack', [SLACK_DESC]: desc, [SLACK_TEXT]: text, [SLACK_TOAST]: toast };
+  }
+  const reminderKeys = ['s.battery.reminders', 's.battery.reminderAutoDismiss',
+    'battery.reminder.plug', 'battery.reminder.unplug', 'battery.reminder.snooze', 'battery.reminder.mute'];
+  const batteryReminders = {
+    en: ['USB battery reminders', 'Dismiss reminders after three seconds', 'Plug in your device', 'Unplug your device', 'Snooze for 15 minutes', 'Mute until next USB connection'],
+    tr: ['USB pil hatırlatmaları', 'Hatırlatmaları üç saniye sonra kapat', 'Cihazı şarja takın', 'Cihazı şarjdan çıkarın', '15 dakika ertele', 'Bir sonraki USB bağlantısına kadar sustur'],
+    de: ['USB-Akkuerinnerungen', 'Erinnerungen nach drei Sekunden ausblenden', 'Gerät anschließen', 'Gerät vom Strom trennen', '15 Minuten später erinnern', 'Bis zur nächsten USB-Verbindung stummschalten'],
+    fr: ['Rappels de batterie USB', 'Fermer les rappels après trois secondes', 'Branchez votre appareil', 'Débranchez votre appareil', 'Rappeler dans 15 minutes', 'Couper jusqu’à la prochaine connexion USB'],
+    es: ['Recordatorios de batería USB', 'Cerrar los recordatorios tras tres segundos', 'Conecta el dispositivo', 'Desconecta el dispositivo', 'Posponer 15 minutos', 'Silenciar hasta la próxima conexión USB'],
+    it: ['Promemoria batteria USB', 'Chiudi i promemoria dopo tre secondi', 'Collega il dispositivo', 'Scollega il dispositivo', 'Rimanda di 15 minuti', 'Silenzia fino alla prossima connessione USB'],
+    pt: ['Lembretes de bateria USB', 'Fechar os lembretes após três segundos', 'Ligue o dispositivo à alimentação', 'Desligue o dispositivo da alimentação', 'Adiar por 15 minutos', 'Silenciar até à próxima ligação USB'],
+    'pt-BR': ['Lembretes de bateria USB', 'Dispensar lembretes após três segundos', 'Conecte o dispositivo à energia', 'Desconecte o dispositivo da energia', 'Adiar por 15 minutos', 'Silenciar até a próxima conexão USB'],
+    ro: ['Mementouri pentru bateria pe USB', 'Închide mementourile după trei secunde', 'Conectați dispozitivul la alimentare', 'Deconectați dispozitivul de la alimentare', 'Amână cu 15 minute', 'Amuțește până la următoarea conexiune USB'],
+    nl: ['USB-batterijherinneringen', 'Herinneringen na drie seconden sluiten', 'Sluit het apparaat aan', 'Koppel het apparaat los', 'Stel 15 minuten uit', 'Dempen tot de volgende USB-verbinding'],
+    pl: ['Przypomnienia o ładowaniu przez USB', 'Zamykaj przypomnienia po trzech sekundach', 'Podłącz urządzenie do ładowania', 'Odłącz urządzenie od ładowania', 'Odłóż na 15 minut', 'Wycisz do następnego połączenia USB'],
+    ru: ['Напоминания о зарядке по USB', 'Закрывать напоминания через три секунды', 'Подключите устройство к питанию', 'Отключите устройство от питания', 'Отложить на 15 минут', 'Отключить до следующего подключения по USB'],
+    el: ['Υπενθυμίσεις φόρτισης USB', 'Κλείσιμο υπενθυμίσεων μετά από τρία δευτερόλεπτα', 'Συνδέστε τη συσκευή στην τροφοδοσία', 'Αποσυνδέστε τη συσκευή από την τροφοδοσία', 'Αναβολή για 15 λεπτά', 'Σίγαση μέχρι την επόμενη σύνδεση USB'],
+    vi: ['Nhắc sạc pin qua USB', 'Đóng lời nhắc sau ba giây', 'Hãy cắm sạc thiết bị', 'Hãy rút sạc thiết bị', 'Hoãn 15 phút', 'Tắt nhắc nhở đến lần kết nối USB tiếp theo'],
+    zh: ['USB 电池提醒', '三秒后关闭提醒', '请连接设备电源', '请拔掉设备电源', '暂停提醒 15 分钟', '静音至下次 USB 连接'],
+    ja: ['USB 充電リマインダー', 'リマインダーを3秒後に閉じる', 'デバイスを電源に接続してください', 'デバイスを電源から外してください', '15分後に再通知', '次のUSB接続までミュート'],
+    ko: ['USB 배터리 알림', '3초 후 알림 닫기', '기기를 전원에 연결하세요', '기기를 전원에서 분리하세요', '15분 후 다시 알림', '다음 USB 연결까지 알림 끄기'],
+    id: ['Pengingat baterai USB', 'Tutup pengingat setelah tiga detik', 'Sambungkan perangkat ke daya', 'Cabut perangkat dari daya', 'Tunda 15 menit', 'Bisukan hingga sambungan USB berikutnya'],
+    th: ['การเตือนแบตเตอรี่ USB', 'ปิดการเตือนหลังจากสามวินาที', 'เสียบสายชาร์จอุปกรณ์', 'ถอดสายชาร์จอุปกรณ์', 'เลื่อนการเตือน 15 นาที', 'ปิดการเตือนจนกว่าจะเชื่อมต่อ USB ครั้งถัดไป'],
+    uk: ['Нагадування про заряджання через USB', 'Закривати нагадування через три секунди', 'Підключіть пристрій до живлення', 'Відключіть пристрій від живлення', 'Відкласти на 15 хвилин', 'Вимкнути до наступного підключення через USB'],
+    hi: ['USB बैटरी रिमाइंडर', 'तीन सेकंड बाद रिमाइंडर बंद करें', 'डिवाइस को चार्जिंग से जोड़ें', 'डिवाइस को चार्जिंग से हटाएँ', '15 मिनट के लिए टालें', 'अगले USB कनेक्शन तक म्यूट करें'],
+    cs: ['Připomínky nabíjení přes USB', 'Zavřít připomínky po třech sekundách', 'Připojte zařízení k napájení', 'Odpojte zařízení od napájení', 'Odložit o 15 minut', 'Ztlumit do příštího připojení USB'],
+    ar: ['تذكيرات بطارية USB', 'إغلاق التذكيرات بعد ثلاث ثوانٍ', 'قم بتوصيل جهازك بالطاقة', 'افصل جهازك عن الطاقة', 'غفوة لمدة 15 دقيقة', 'كتم حتى اتصال USB التالي'],
+    'zh-Hant': ['USB 電池提醒', '三秒後關閉提醒', '請接上裝置電源', '請拔除裝置電源', '暫停提醒 15 分鐘', '靜音至下次 USB 連線'],
+  };
+  for (const [lang, labels] of Object.entries(batteryReminders)) {
+    const strings = STRINGS[lang] || (STRINGS[lang] = {});
+    reminderKeys.forEach((key, index) => { strings[key] = labels[index]; });
   }
   delete window.PhoneBoxLocaleData;
 
