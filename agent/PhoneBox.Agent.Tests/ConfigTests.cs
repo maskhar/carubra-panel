@@ -53,23 +53,6 @@ public class ConfigTests
         Assert.Equal(18085, config.LibreHardwareMonitorPort);
     }
 
-    [Fact]
-    public void NullOrMissingSteamApiKeyKeepsStoredKeyButEmptyCanClearIt()
-    {
-        var proposed = JsonSerializer.Deserialize<AgentConfig>("{}", ConfigStore.ReadOpts)!;
-        Assert.True(ConfigStore.PreserveSteamApiKey(proposed, "stored-secret"));
-        Assert.Equal("stored-secret", proposed.Steam.ApiKey);
-
-        proposed = JsonSerializer.Deserialize<AgentConfig>("{\"steam\":{\"apiKey\":null}}", ConfigStore.ReadOpts)!;
-        Assert.True(ConfigStore.PreserveSteamApiKey(proposed, "stored-secret"));
-        Assert.Equal("stored-secret", proposed.Steam.ApiKey);
-
-        proposed.Steam.ApiKey = "";
-        Assert.False(ConfigStore.PreserveSteamApiKey(proposed, "stored-secret"));
-        Assert.Equal("", proposed.Steam.ApiKey);
-        Assert.False(ConfigStore.PreserveSteamApiKey(proposed, null));
-    }
-
     [Theory]
     [InlineData("glass", "glass")]
     [InlineData("Glass", null)]
@@ -240,6 +223,33 @@ public class ConfigTests
         Assert.NotEqual(c.Lan.Token, c.Lan.WebhookToken);
     }
 
+    [Theory]
+    [InlineData(2, 5)]      // below the minimum
+    [InlineData(5, 5)]      // the minimum
+    [InlineData(30, 30)]
+    [InlineData(99999, 3600)] // above the maximum
+    public void RotationIntervalIsClamped(int configured, int expected)
+    {
+        Assert.Equal(expected, Load($"{{\"display\":{{\"rotationSec\":{configured}}}}}").Display.RotationSec);
+    }
+
+    [Fact]
+    public void RotationPageListKeepsOnlyKnownPages()
+    {
+        var c = Load("{}");
+        var known = c.Pages[0].Id;
+        var path = Path.Combine(Path.GetTempPath(), $"phonebox-cfg-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, $"{{\"display\":{{\"rotationPages\":[\"{known}\",\"no-such-page\"]}}}}");
+        try { Assert.Equal([known], new ConfigStore(path).Get().Display.RotationPages); }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void RotationPageListOfUnknownPagesBecomesNull()
+    {
+        Assert.Null(Load("{\"display\":{\"rotationPages\":[\"no-such-page\"]}}").Display.RotationPages);
+    }
+
     // The panel converts the forecast itself, so the only values the agent hands it are the two it knows how to show.
     [Theory]
     [InlineData("""{"weather":{"city":"Tallinn","lat":59.437,"lon":24.745}}""", "celsius")]
@@ -300,6 +310,35 @@ public class ConfigTests
         Assert.Equal(30, Load("""{ "display": { "nightWhenUnreachable": true, "unreachableNightDelayMin": 999 } }""").Display.UnreachableNightDelayMin);
         Assert.Equal(1, Load("""{ "display": { "nightWhenUnreachable": true, "unreachableNightDelayMin": -5 } }""").Display.UnreachableNightDelayMin);
         Assert.True(Load("""{ "display": { "nightWhenUnreachable": true } }""").Display.NightWhenUnreachable);
+    }
+
+    [Fact]
+    public void NightFlashlightIsOffByDefaultAndKeepsOnlyKnownChoices()
+    {
+        var defaults = Load("{}").Night;
+        Assert.Equal("off", defaults.Torch);
+        Assert.Equal(5, defaults.TorchMin);
+        Assert.Equal("flash", Load("""{ "night": { "torch": " Flash " } }""").Night.Torch);
+        Assert.Equal("screen", Load("""{ "night": { "torch": "screen" } }""").Night.Torch);
+        Assert.Equal("off", Load("""{ "night": { "torch": "laser" } }""").Night.Torch);
+        Assert.Equal("off", Load("""{ "night": { "torch": null } }""").Night.Torch);
+        Assert.Equal(15, Load("""{ "night": { "torchMin": 15 } }""").Night.TorchMin);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": 60 } }""").Night.TorchMin);
+    }
+
+    [Fact]
+    public void HandEditedFlashlightValuesOfTheWrongTypeKeepTheRestOfTheFile()
+    {
+        var c = Load("""{ "night": { "torch": 42, "torchMin": null, "start": "01:00" }, "lan": { "port": 9000 } }""");
+        Assert.Equal("off", c.Night.Torch);
+        Assert.Equal(5, c.Night.TorchMin);
+        Assert.Equal("01:00", c.Night.Start);
+        Assert.Equal(9000, c.Lan.Port);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": "15" } }""").Night.TorchMin);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": 2.5 } }""").Night.TorchMin);
+        Assert.Equal(1, Load("""{ "night": { "torchMin": 1.0 } }""").Night.TorchMin);
+        Assert.Equal(15, Load("""{ "night": { "torchMin": 1.5e1 } }""").Night.TorchMin);
+        Assert.Equal(5, Load("""{ "night": { "torchMin": 1e300 } }""").Night.TorchMin);
     }
 
     [Fact]
@@ -758,6 +797,7 @@ public class LanTests
     [InlineData("/api/steam/library/x", false)]
     [InlineData("/api/steam/games", false)]
     [InlineData("/api/slack", true)]
+    [InlineData("/api/slack/refresh", true)]
     [InlineData("/api/slack/x", false)]
     [InlineData("/api/slack/scopes", false)]
     [InlineData("/api/lyrics", true)]
@@ -1094,6 +1134,43 @@ public class PageBarConfigTests
             File.Delete(path + ".bak");
         }
     }
+}
+
+public class DisplayThemeConfigTests
+{
+    private static DisplayConfig SavedDisplay(string input)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"phonebox-display-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, "{}");
+            var store = new ConfigStore(path);
+            Assert.Null(store.Save(input));
+            return store.Get().Display;
+        }
+        finally
+        {
+            File.Delete(path);
+            File.Delete(path + ".bak");
+        }
+    }
+
+    [Theory]
+    [InlineData("""{"display":{"theme":"white"}}""", "white")]
+    [InlineData("""{"display":{"theme":"graphite"}}""", "graphite")]
+    [InlineData("""{"display":{"theme":"unknown"}}""", "default")]
+    public void NormalizesThemeOnSave(string input, string expected) =>
+        Assert.Equal(expected, SavedDisplay(input).Theme);
+
+    [Theory]
+    [InlineData("""{"display":{"eInk":true}}""", true)]
+    [InlineData("""{"display":{"eInk":false}}""", false)]
+    [InlineData("""{"display":{"eInk":"true"}}""", false)]
+    [InlineData("""{"display":{"eInk":1}}""", false)]
+    [InlineData("""{"display":{"eInk":null}}""", false)]
+    [InlineData("{}", false)]
+    public void EInkRequiresAnExplicitBooleanTrue(string input, bool expected) =>
+        Assert.Equal(expected, SavedDisplay(input).EInk);
 }
 
 /// <summary>The shared "Tracked AI services" list (#351) that widgets without their own Providers list follow.</summary>

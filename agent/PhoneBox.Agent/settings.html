@@ -81,6 +81,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .check input { accent-color: var(--accent); width: 16px; height: 16px; }
 .ha-row { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(255,255,255,.08)); }
 .ha-row input[type=text] { min-width: 0; }
+.klipper-printer input[type=password] { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; }
 #mqttSubs input[aria-invalid="true"] { border-color: var(--danger); }
 
 /* switch */
@@ -157,6 +158,12 @@ textarea { width: 100%; resize: vertical; }
 .pair-qr img { width: min(260px, 100%); aspect-ratio: 1; background: #fff; border-radius: 12px; padding: 6px; }
 .pair-qr.expired img { opacity: .15; }
 .modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; width: min(1000px, 100%); max-height: 90vh; overflow-y: auto; }
+.changelog { overflow-wrap: anywhere; }
+.changelog h4 { margin: 18px 0 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.changelog h5 { margin: 12px 0 4px; font-size: 13px; }
+.changelog ul { margin: 6px 0; padding-inline-start: 20px; }
+.changelog li { margin: 4px 0; }
+.changelog hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .tpl { display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; }
 .tpl:hover { border-color: var(--accent); }
@@ -471,16 +478,27 @@ nav a.on::before { color: var(--accent); }
 .idx-filter input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .idx-filter .ico { position: absolute; inset-inline-start: 21px; top: 24px; width: 15px; height: 15px; color: var(--muted); }
 .idx-group { margin-bottom: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.idx-title, .idx-sub { display: block; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 0 10px 3px; }
-.idx-title-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin-bottom: 4px; padding: 4px 10px; border-radius: 8px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .07em; text-decoration: none; text-transform: uppercase; }
-#nav .idx-title-link .idx-title { padding: 0; }
+.idx-heading { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.idx-title-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 36px; flex: 1; padding: 4px 10px; border-radius: 8px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .07em; text-decoration: none; text-transform: uppercase; }
 #nav .idx-title-link::before { content: none; }
 .idx-title-link::after { content: ""; width: 7px; height: 7px; flex: none; border-top: 1.5px solid currentColor; border-inline-end: 1.5px solid currentColor; opacity: .55; transform: rotate(45deg); transition: opacity .15s ease, transform .15s ease; }
 .idx-title-link:hover { color: var(--text); background: var(--panel-2); }
 .idx-title-link:hover::after { opacity: 1; transform: translateX(2px) rotate(45deg); }
 .idx-title-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.idx-group.active-area > .idx-title-link { color: var(--accent); }
+.idx-group.active-area > .idx-heading .idx-title-link { color: var(--accent); }
 .idx-group a:not(.idx-title-link) { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; font-size: 13.5px; color: color-mix(in srgb, var(--text) 88%, var(--muted)); }
+.idx-toggle, .idx-sub { display: flex; align-items: center; justify-content: center; flex: none; min-width: 36px; min-height: 36px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.idx-sub { justify-content: space-between; width: 100%; padding: 4px 10px; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.idx-toggle:hover:not(:disabled), .idx-sub:hover:not(:disabled) { background: var(--panel-2); color: var(--text); }
+.idx-toggle:focus-visible, .idx-sub:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.idx-toggle:disabled, .idx-sub:disabled { cursor: default; opacity: 1; }
+.idx-toggle::after, .idx-sub::after { content: ''; width: 7px; height: 7px; margin-inline-end: 3px; flex: none;
+  border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+.idx-toggle[aria-expanded="false"]::after, .idx-sub[aria-expanded="false"]::after { transform: rotate(-45deg); }
+[dir="rtl"] .idx-toggle[aria-expanded="false"]::after, [dir="rtl"] .idx-sub[aria-expanded="false"]::after { transform: rotate(135deg); }
+@media (pointer: coarse) { .idx-toggle, .idx-sub { min-width: 44px; min-height: 44px; } }
+.idx-links[hidden] { display: none; }
 .idx-group a .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .idx-group a .st { flex: none; font-size: 11px; color: var(--muted); max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .idx-group a .st:not(:empty) { padding: 2px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel-2); }
@@ -824,7 +842,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="discord.screenShare" aria-labelledby="discordScreenShareLabel"><span></span></label> <span id="discordScreenShareLabel" data-i18n="s.discord.screenShare">Start and stop Discord screen shares from the phone</span></div>
         <p class="hint" style="margin:0" data-i18n="s.discord.screenShareHint">Asks Discord for permission to start screen shares, so Discord asks you to approve PhoneBox once more. While the share view is open on the phone, PhoneBox lists the apps with a window on this computer (names only). Discord decides what it can share directly; for anything else use its picker on the computer. Also needs a Discord widget with Control on.</p>
         <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="discord.chat" aria-labelledby="discordChatLabel"><span></span></label> <span id="discordChatLabel" data-i18n="s.discord.chat">Show Discord chat and new-message dots on the phone (read-only)</span></div>
-        <p class="hint" style="margin:0" data-i18n="s.discord.chatHint">Sends the text of the channels you open in the widget to the phone. Asks Discord for permission to read messages, so Discord asks you to approve PhoneBox once more. The text stays in memory only (never in a file or the log) and is gone when Discord disconnects or this is turned off. If you decline, only the chat stays off.</p>
+        <p class="hint" style="margin:0" data-i18n="s.discord.chatHint">Sends the text of the channels you open in the Discord widget — and, while a Discord quick view widget is on screen, the chosen chat or your active voice channel or call — to the phone. Asks Discord for permission to read messages, so Discord asks you to approve PhoneBox once more. The text stays in memory only (never in a file or the log) and is gone when Discord disconnects or this is turned off. If you decline, only the chat stays off.</p>
       </div>
 
       <div class="card" data-status="steam.enabled" data-area="connections">
@@ -846,6 +864,22 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
             <button class="btn sm" id="slackTokenRemove" data-i18n="s.slack.removeToken" hidden>Remove the saved token</button></div>
         </div>
         <p id="slackScopes" hidden role="status" style="margin:8px 0 0;font-size:13px;color:var(--warn)"></p>
+      </div>
+
+      <div class="card" data-status="klipper.enabled" data-area="connections" id="klipperCard">
+        <h3 data-i18n="s.klipper.title">Klipper printers</h3>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="klipper.enabled" aria-labelledby="klipperEnabledLabel"><span></span></label> <span id="klipperEnabledLabel" data-i18n="s.klipper.enable">Read Klipper printers (for the Klipper printer widget)</span></div>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.klipper.hint">For printers that run Klipper with Moonraker, such as the Snapmaker U1. The agent only reads each printer's state over your local network, only while a widget shows it; it never sends G-code, so it cannot start, stop or change a print. Enter the IP address (port 7125 unless you changed it) and press Test. An API key is needed only when Moonraker asks for one; it never reaches the phone. See docs/KLIPPER.md.</p>
+        <div id="klipperPrinters"></div>
+        <button class="btn sm" id="klipperAdd" data-i18n="s.klipper.add">＋ Add a printer</button>
+      </div>
+
+      <div class="card" data-status="bambu.enabled" data-area="connections" id="bambuCard">
+        <h3 data-i18n="s.bambu.title">Bambu Lab printers</h3>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="bambu.enabled" aria-labelledby="bambuEnabledLabel"><span></span></label> <span id="bambuEnabledLabel" data-i18n="s.bambu.enable">Connect to Bambu Lab printers (for the Bambu Lab printer widget)</span></div>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.bambu.hint">The agent reads each printer's reports over your local network. It never starts, stops or changes a print, and nothing goes to Bambu's cloud. Enter the IP address, the serial number and the LAN access code from the printer's screen, then press Test to pin the printer's certificate. The access code never reaches the phone. See docs/BAMBU.md.</p>
+        <div id="bambuPrinters"></div>
+        <button class="btn sm" id="bambuAdd" data-i18n="s.bambu.add">＋ Add a printer</button>
       </div>
 
       <div class="card" data-status="obs.enabled" data-area="connections">
@@ -879,6 +913,12 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           </div>
           <div class="field"><label><span data-i18n="s.night.brightness">Night brightness: </span><span id="nbv"></span></label><input type="range" min="0.01" max="0.3" step="0.01" data-bind="night.brightness" data-type="num"></div>
         </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="field"><label for="nightTorch" data-i18n="s.night.torch">Flashlight on the night screen</label>
+            <select id="nightTorch" data-bind="night.torch"><option value="off" data-i18n="s.night.torch.off">Off</option><option value="flash" data-i18n="s.night.torch.flash">Phone flash (white screen if it has none)</option><option value="screen" data-i18n="s.night.torch.screen">White screen</option></select></div>
+          <div class="field"><label for="nightTorchMin" data-i18n="s.night.torchMin">Turn it off after (minutes)</label>
+            <select id="nightTorchMin" data-bind="night.torchMin" data-type="int"><option value="1">1</option><option value="5">5</option><option value="15">15</option></select></div>
+        </div>
       </div>
 
       <div class="card" data-area="device">
@@ -887,10 +927,11 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="field" style="margin:0"><label data-i18n="lang.label">Language</label>
             <select data-bind="display.language" id="displayLangSel"></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.theme">Theme</label>
-            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option></select></div>
+            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="white" data-i18n="s.display.theme.white">White</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.accent">Accent colour</label><input type="color" data-bind="display.accent" style="width:56px;height:36px;padding:2px"></div>
           <label class="check" style="margin-bottom:8px"><input type="checkbox" data-bind="display.artTint"> <span data-i18n="s.display.artTint">Tint the background with the album art</span></label>
         </div>
+        <label class="check" style="margin-bottom:12px"><input type="checkbox" data-bind="display.eInk"> <span data-i18n="s.display.eInk">E-ink screen</span></label>
         <div class="field" style="max-width:640px"><label data-i18n="s.display.wallpaper">Wallpaper</label>
           <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
             <img id="wallpaperPreview" alt="" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:none">
@@ -967,6 +1008,13 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="field"><label data-i18n="s.pageSwitch.minDwell">At least (seconds between two automatic switches)</label><input type="number" min="0" max="600" data-bind="display.minDwellSec" data-type="int"></div>
           <div class="field"><label data-i18n="s.pageSwitch.holdMax">A rule keeps its page at most (minutes, 0 = while it lasts)</label><input type="number" min="0" max="1440" data-bind="display.holdMaxMin" data-type="int">
             <span class="hint" data-i18n="s.pageSwitch.holdMaxHint">After that the panel goes home when nobody touches it.</span></div>
+          <div class="field"><label class="check"><input type="checkbox" id="rotationEnabledChk" onchange="setRotationEnabled(this.checked)"> <span data-i18n="s.pageSwitch.rotation">Rotate through the pages automatically</span></label>
+            <span class="hint" data-i18n="s.pageSwitch.rotationHint">Steps through the enabled pages every few seconds. A rule holding its page still wins while it lasts, and the phone still waits until you stop touching it. While it rotates, the panel stays on its pages instead of going home.</span></div>
+          <div class="field"><label data-i18n="s.pageSwitch.rotationSec">Rotate every (seconds, minimum 5)</label><input type="number" min="5" max="3600" data-bind="display.rotationSec" data-type="int">
+            <span class="hint" data-i18n="s.pageSwitch.rotationSecHint">Below “At least (seconds between two automatic switches)” the phone paces the steps itself.</span></div>
+          <div class="field"><label data-i18n="s.pageSwitch.rotationPages">Pages in the rotation</label>
+            <div id="rotationPages" class="row" style="flex-wrap:wrap;gap:4px 14px"></div>
+            <span class="hint" data-i18n="s.pageSwitch.rotationPagesHint">Only these pages cycle on their own; the rest stay one swipe away. Check them all to rotate through every enabled page.</span></div>
         </div>
       </div>
 
@@ -1083,6 +1131,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="field" style="max-width:260px;margin-top:12px"><label for="workBuddyTimeout" data-i18n="s.claude.timeout">Seconds to answer before the terminal takes over</label><input id="workBuddyTimeout" type="number" min="10" max="3600" data-bind="workBuddy.timeoutSec" data-type="int"></div>
         <p class="hint" data-i18n="s.claude.timeoutReinstall">Each hook keeps the seconds it was installed with: after changing them, remove the hook and install it again.</p>
         <label class="check"><input type="checkbox" data-bind="workBuddy.sessions"> <span data-i18n="s.workbuddy.sessions">Show WorkBuddy sessions</span></label>
+        <label class="check"><input type="checkbox" data-bind="workBuddy.showProgress"> <span data-i18n="s.workbuddy.showProgress">Show task progress and what the last turn changed</span></label>
+        <label class="check"><input type="checkbox" data-bind="workBuddy.shareSessionTitles"> <span data-i18n="s.workbuddy.shareSessionTitles">Show step and file names (they are read from your chat)</span></label>
 
         <div class="row" style="margin:14px 0 4px"><b style="min-width:92px">OpenCode</b></div>
         <p class="hint" style="margin:-2px 0 12px" data-i18n="s.opencode.hint">OpenCode permission prompts and agent questions reach the phone while its background service is running. Off until you turn it on here. Allow always saves the requested pattern for the project, so it arms only after a short countdown.</p>
@@ -1198,7 +1248,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="updates.auto"><span></span></label> <span data-i18n="s.updates.auto">Install new releases automatically</span></div>
         <p class="hint" style="margin:0 0 12px"><span data-i18n="s.upd.checksBefore">Checks</span> <span id="updRepo"></span> <span data-i18n="s.upd.checksAfter">on GitHub every 6 hours. The phone app is installed over USB without a prompt on the phone; the agent replaces its own files and restarts.</span></p>
         <dl id="updInfo"></dl>
-        <div class="row" style="margin-top:12px"><button class="btn" id="updCheck" data-i18n="s.updates.check">Check now</button><button class="btn primary" id="updApply" hidden data-i18n="s.updates.apply">Update now</button><span class="hint" id="updState"></span></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="updCheck" data-i18n="s.updates.check">Check now</button><button class="btn" id="updChangelog" data-i18n="s.updates.changelog">See changelog</button><button class="btn primary" id="updApply" hidden data-i18n="s.updates.apply">Update now</button><span class="hint" id="updState"></span></div>
       </div>
     </section>
 
@@ -1262,8 +1312,14 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-ro.js"></script>
 <script src="../panel/locale-ar.js"></script>
 <script src="../panel/locale-zh-Hant.js"></script>
+<script src="../panel/locale-workbuddy.js"></script>
 <script src="../panel/locale-zz-night.js"></script>
 <script src="../panel/locale-zz-prayer.js"></script>
+<script src="../panel/locale-zz-bambu.js"></script>
+<script src="../panel/locale-zz-torch.js"></script>
+<script src="../panel/locale-zz-klipper.js"></script>
+<script src="../panel/locale-zz-changelog.js"></script>
+<script src="../panel/locale-zz-ghstars.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
@@ -1886,8 +1942,47 @@ function fillHomeSelect() {
   sel.value = cfg.display.homePage || '';
 }
 
+function fillRotationPages() {
+  const box = $('rotationPages');
+  if (!box) return;
+  const pages = cfg.pages.filter((p) => p.id);
+  const sel = cfg.display.rotationPages;
+  box.replaceChildren(...pages.map((p) => h('label', { class: 'check' },
+    h('input', { type: 'checkbox', checked: !sel || sel.includes(p.id), onchange: (e) => setRotationPage(p.id, e.target.checked) }),
+    h('span', {}, plain(`${p.icon || ''} ${p.title}`.trim())))));
+}
+function setRotationPage(id, on) {
+  // free editing while rotation is off; while it is on, only an uncheck that would leave fewer than two runnable
+  // pages is refused (ticking a page is always fine, even when the chosen pages have since been disabled)
+  const order = cfg.pages.filter((p) => p.id).map((p) => p.id);
+  const enabled = new Set(cfg.pages.filter((p) => p && p.id && p.enabled !== false).map((p) => p.id));
+  let sel = cfg.display.rotationPages ?? [...order];
+  sel = on ? [...new Set([...sel, id])] : sel.filter((x) => x !== id);
+  sel = order.filter((x) => sel.includes(x));
+  if (cfg.display.rotationEnabled && !on && sel.filter((x) => enabled.has(x)).length < 2) { toast(t('s.js.keepTwoRotation'), true); fillRotationPages(); return; }
+  cfg.display.rotationPages = sel.length === 0 || sel.length === order.length ? null : sel;
+  changed(); fillRotationPages();
+}
+function rotationEnabledCount() {
+  const enabled = new Set(cfg.pages.filter((p) => p.id && p.enabled !== false).map((p) => p.id));
+  const sel = cfg.display.rotationPages ?? cfg.pages.filter((p) => p.id).map((p) => p.id);
+  return sel.filter((id) => enabled.has(id)).length;
+}
+function setRotationEnabled(on) {
+  // the two-page minimum is checked here, not while ticking boxes, so a half-built
+  // selection is never rejected: enabling needs two runnable pages instead.
+  if (on && rotationEnabledCount() < 2) { toast(t('s.js.keepTwoRotation'), true); renderRotationEnabled(); return; }
+  cfg.display.rotationEnabled = on; changed(); renderRotationEnabled();
+}
+function renderRotationEnabled() {
+  const box = $('rotationEnabledChk');
+  if (box) box.checked = !!cfg.display.rotationEnabled;
+}
+
 function renderPageEditor() {
   fillHomeSelect();
+  fillRotationPages();
+  renderRotationEnabled();
   const p = curPage();
   $('stage').hidden = !p;
   if (!p) { $('peHead').replaceChildren(h('p', { class: 'lead' }, t('s.js.noPages'))); $('peRest').replaceChildren(); return; }
@@ -3364,6 +3459,147 @@ async function renderSlackScopes() {
   $('slackScopes').hidden = !extra.length;
 }
 setInterval(renderSlackScopes, 10000);
+// Klipper printers: one row per printer. The API key is write-only like the MQTT password ("apiKeySet" instead); Test asks
+// Moonraker's /server/info once, at the address typed in the row
+const KLIPPER_MAX = 4;
+const klipperError = (kind) => t('w.klipper.err.' + (['dns', 'refused', 'timeout'].includes(kind) ? 'network' : ['auth', 'notLocal', 'notMoonraker'].includes(kind) ? kind : 'other'));
+const klipperTested = new WeakMap(); // row → when its test answered, so the live state does not overwrite the answer at once
+function renderKlipper() {
+  const rows = cfg.klipper.printers ??= [];
+  $('klipperPrinters').replaceChildren(...rows.map((p, i) => {
+    // host, port or key typed in: until the next save the agent still reads the saved printer, so its live state and the
+    // answer of a test still running are not this row's (a save or Revert draws the rows again)
+    const edited = () => { row.klipperEdited = true; testRun++; state.textContent = ''; };
+    let testRun = 0;
+    const text = (key, label, flex, max) => h('input', { type: 'text', value: p[key] ?? '', placeholder: label, 'aria-label': label, maxlength: max, spellcheck: 'false', autocomplete: 'off', style: { flex, minWidth: '0' }, oninput: (e) => { p[key] = e.target.value; edited(); changed(); } }); // a renamed row is no longer the printer a running test asked for
+    const port = h('input', { type: 'number', min: 1, max: 65535, value: p.port ?? 7125, placeholder: '7125', 'aria-label': t('s.klipper.port'), title: t('s.klipper.port'), style: { flex: '0 0 84px', minWidth: '0' },
+      oninput: (e) => { p.port = Number(e.target.value) || 7125; edited(); changed(); } });
+    // the saved key is never sent back: left out, the agent keeps it; "" (Remove the saved key) removes it
+    const saved = !!p.apiKeySet && p.apiKey !== '';
+    const removed = !!p.apiKeySet && p.apiKey === '';
+    const key = h('input', { type: 'password', autocomplete: 'new-password', spellcheck: 'false', maxlength: 128, value: typeof p.apiKey === 'string' ? p.apiKey : '',
+      placeholder: saved ? '••••••••' : t('s.klipper.key'), 'aria-label': t('s.klipper.key'), style: { flex: '1 1 140px', minWidth: '0' },
+      oninput: (e) => { if (e.target.value) p.apiKey = e.target.value; else if (removed) p.apiKey = ''; else delete p.apiKey; edited(); changed(); } });
+    const removeKey = saved ? h('button', { class: 'btn sm klipper-remove-key', onclick: () => { p.apiKey = ''; renderKlipper(); changed(); } }, t('s.klipper.removeKey')) : null;
+    const state = h('span', { class: 'hint klipper-state', role: 'status' });
+    const runTest = async () => {
+      klipperTested.set(p, Date.now());
+      const run = ++testRun; // only the latest test of this row, for the address it was started with, writes its answer
+      state.textContent = t('panel.connecting');
+      let text;
+      try {
+        const { apiKeySet, ...sent } = p; // a typed key goes along; otherwise the agent uses the stored one for this printer
+        const r = await (await fetch('/api/klipper/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent) })).json();
+        text = r.ok ? t('s.klipper.testOk', { state: r.klippyState || '?', version: r.version || '?' }) : klipperError(r.errorKind);
+      } catch (_) { text = klipperError('other'); }
+      if (run === testRun) state.textContent = text;
+    };
+    const row = h('div', { class: 'ha-row klipper-printer' },
+      h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap' } }, text('name', t('s.klipper.name'), '1 1 120px', 40), text('host', t('s.klipper.host'), '1 1 140px', 253), port, key,
+        h('button', { class: 'btn sm', title: t('s.ha.remove'), 'aria-label': t('s.ha.remove'), onclick: () => { rows.splice(i, 1); renderKlipper(); changed(); } }, '✕')),
+      h('div', { class: 'row', style: { gap: '8px', marginTop: '6px', flexWrap: 'wrap', alignItems: 'center' } }, h('button', { class: 'btn sm', onclick: runTest }, t('s.test')), removeKey, state));
+    row.klipperPrinter = p;
+    return row;
+  }));
+  $('klipperAdd').disabled = rows.length >= KLIPPER_MAX;
+}
+$('klipperAdd').onclick = () => {
+  const rows = cfg.klipper.printers ??= [];
+  if (rows.length >= KLIPPER_MAX) return;
+  rows.push({ name: '', host: '', port: 7125 });
+  renderKlipper();
+  $('klipperPrinters').querySelector('.klipper-printer:last-child input')?.focus();
+  changed();
+};
+// each printer's live state, while the section is on; matched by name, which the agent keeps unique
+async function renderKlipperState() {
+  if (document.hidden || !cfg?.klipper?.enabled) return;
+  try {
+    const r = await (await fetch('/api/klipper', { cache: 'no-store' })).json();
+    for (const row of $('klipperPrinters').children) {
+      const p = row.klipperPrinter, s = (r.printers || []).find((x) => x.name === String(p?.name || '').trim());
+      if (!p || !s || row.klipperEdited || Date.now() - (klipperTested.get(p) || 0) < 15000) continue;
+      row.querySelector('.klipper-state').textContent = s.state === 'connected' ? t('s.cd.connected') : s.state === 'connecting' ? t('panel.connecting') : s.state === 'error' ? klipperError(s.errorKind) : '';
+    }
+  } catch (_) {}
+}
+setInterval(renderKlipperState, 3000);
+// Bambu Lab printers: one row per printer. The access code is write-only like the MQTT password ("accessCodeSet" instead);
+// Test with no pin only reads the printer's certificate and fills in its fingerprint, which the agent needs to connect;
+// the access code goes on the next Test, to that certificate only
+const BAMBU_MAX = 4;
+const bambuError = (kind) => t('w.bambu.err.' + (['dns', 'refused', 'timeout'].includes(kind) ? 'network' : ['tls', 'pinChanged', 'auth', 'config', 'notLocal'].includes(kind) ? kind : 'other'));
+const bambuTested = new WeakMap(); // row → when its test answered, so the live state does not overwrite the answer at once
+function renderBambu() {
+  const rows = cfg.bambu.printers ??= [];
+  $('bambuPrinters').replaceChildren(...rows.map((p, i) => {
+    const text = (key, label, flex, max, extra = {}) => h('input', { type: 'text', value: p[key] ?? '', placeholder: label, 'aria-label': label, maxlength: max, spellcheck: 'false', autocomplete: 'off', style: { flex, minWidth: '0' }, oninput: (e) => { p[key] = e.target.value; changed(); }, ...extra });
+    const saved = !!p.accessCodeSet && p.accessCode !== '';
+    const code = h('input', { type: 'password', autocomplete: 'new-password', spellcheck: 'false', maxlength: 64, value: typeof p.accessCode === 'string' ? p.accessCode : '',
+      placeholder: saved ? '••••••••' : t('s.bambu.code'), 'aria-label': t('s.bambu.code'), style: { flex: '1 1 120px', minWidth: '0' },
+      oninput: (e) => { if (e.target.value) p.accessCode = e.target.value; else delete p.accessCode; changed(); } });
+    const state = h('span', { class: 'hint bambu-state', role: 'status' });
+    // the first Test only reads the certificate and pins it (nothing else is sent); with a pin, another certificate is
+    // refused before anything is sent, and only the user's press on "Pin the new certificate" replaces the pin. That press
+    // does not test again: the agent would put the saved pin back for a stored code, so the user saves and tests
+    const repin = h('button', { class: 'btn sm', hidden: true }, t('s.bambu.repin'));
+    const runTest = async () => {
+      bambuTested.set(p, Date.now());
+      repin.hidden = true;
+      state.textContent = t('panel.connecting');
+      try {
+        const { accessCodeSet, ...sent } = p; // a typed code goes along; otherwise the agent uses the stored one for this printer
+        const target = () => JSON.stringify([p.host, p.serial, p.accessCode, p.fingerprint]);
+        const asked = target();
+        const r = await (await fetch('/api/bambu/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sent) })).json();
+        // the row changed while the test ran (another address, serial or code): its answer is not this printer's
+        if (target() !== asked) { state.textContent = ''; return; }
+        if (r.errorKind === 'unpinned' && r.fingerprint) {
+          p.fingerprint = r.fingerprint; fp.textContent = r.fingerprint; changed();
+          state.textContent = t('s.bambu.pinRead');
+        } else if (r.ok && r.fingerprint) {
+          if (!p.fingerprint) { p.fingerprint = r.fingerprint; fp.textContent = r.fingerprint; changed(); }
+          state.textContent = t('s.bambu.testOk');
+        } else if (r.errorKind === 'pinChanged' && r.fingerprint) {
+          state.textContent = t('s.bambu.pinChanged');
+          repin.hidden = false;
+          repin.onclick = () => { p.fingerprint = r.fingerprint; fp.textContent = r.fingerprint; repin.hidden = true; state.textContent = t('s.bambu.repinned'); changed(); };
+        } else state.textContent = bambuError(r.errorKind);
+      } catch (_) { state.textContent = bambuError('other'); }
+    };
+    const test = h('button', { class: 'btn sm', onclick: runTest }, t('s.test'));
+    const fp = h('code', { class: 'hint', style: { overflowWrap: 'anywhere' } }, p.fingerprint || t('s.bambu.noPin'));
+    const row = h('div', { class: 'ha-row bambu-printer' },
+      h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap' } }, text('name', t('s.bambu.name'), '1 1 120px', 40), text('host', t('s.bambu.host'), '1 1 130px', 253), text('serial', t('s.bambu.serial'), '1 1 150px', 32), code,
+        h('button', { class: 'btn sm', title: t('s.ha.remove'), 'aria-label': t('s.ha.remove'), onclick: () => { rows.splice(i, 1); renderBambu(); changed(); } }, '✕')),
+      h('div', { class: 'row', style: { gap: '8px', marginTop: '6px', flexWrap: 'wrap', alignItems: 'center' } }, test, repin, state),
+      h('div', { style: { marginTop: '4px', fontSize: '12px' } }, h('span', { class: 'hint' }, t('s.bambu.pin') + ' '), fp));
+    row.bambuPrinter = p;
+    return row;
+  }));
+  $('bambuAdd').disabled = rows.length >= BAMBU_MAX;
+}
+$('bambuAdd').onclick = () => {
+  const rows = cfg.bambu.printers ??= [];
+  if (rows.length >= BAMBU_MAX) return;
+  rows.push({ name: '', host: '', serial: '' });
+  renderBambu();
+  $('bambuPrinters').querySelector('.bambu-printer:last-child input')?.focus();
+  changed();
+};
+// each printer's live state, while the section is on; matched by name, which the agent keeps unique
+async function renderBambuState() {
+  if (document.hidden || !cfg?.bambu?.enabled) return;
+  try {
+    const r = await (await fetch('/api/bambu', { cache: 'no-store' })).json();
+    for (const row of $('bambuPrinters').children) {
+      const p = row.bambuPrinter, s = (r.printers || []).find((x) => x.name === String(p?.name || '').trim());
+      if (!p || !s || Date.now() - (bambuTested.get(p) || 0) < 15000) continue;
+      row.querySelector('.bambu-state').textContent = s.state === 'connected' ? t('s.cd.connected') : s.state === 'connecting' ? t('panel.connecting') : s.state === 'error' ? bambuError(s.errorKind) : '';
+    }
+  } catch (_) {}
+}
+setInterval(renderBambuState, 3000);
 const mqttError = (kind) => t('s.mqtt.err.' + (['dns', 'refused', 'timeout'].includes(kind) ? 'network' : ['tls', 'auth', 'config'].includes(kind) ? kind : 'other'));
 let mqttTestedAt = 0;
 $('mqttTest').onclick = async () => {
@@ -4934,6 +5170,8 @@ function bindForm() {
   });
   bindCodexBar();
   renderMqtt();
+  renderKlipper();
+  renderBambu();
   renderSlack();
   renderSlackScopes();
   renderClaudeDirs();
@@ -5160,15 +5398,17 @@ function fillDefaults() {
   cfg.libreHardwareMonitorPort ??= 8085;
   cfg.nvidiaSmi ??= true;
   cfg.batteries ??= { corsair: false };
-  cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: true, repo: 'ersinkoc/phonebox' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, replyOnStop: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
+  cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, torch: 'off', torchMin: 5, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: true, repo: 'ersinkoc/phonebox' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, replyOnStop: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
   cfg.codexBar ??= { providers: ['claude', 'codex', 'antigravity', 'grok'], rotate: true, pageSize: 2, rotateInterval: 8 };
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
   cfg.charge ??= { enabled: false, min: 50, max: 80, method: 'ha' };
   cfg.steam ??= { enabled: false };
   cfg.slack ??= { enabled: false };
+  cfg.klipper ??= { enabled: false, printers: [] };
+  cfg.bambu ??= { enabled: false, printers: [] };
   cfg.stocks ??= [];
-  cfg.workBuddy = { sessions: false, phoneApprovals: false, onlyWhenAway: false, timeoutSec: 90, ...cfg.workBuddy };
+  cfg.workBuddy = { sessions: false, phoneApprovals: false, onlyWhenAway: false, timeoutSec: 90, showProgress: false, shareSessionTitles: false, ...cfg.workBuddy };
   // Pi and Gentle Shell ask through the same hook; the switches are what tells the two prompts apart
   cfg.pi = { sessions: false, shareSessionTitles: false, phoneApprovals: false, ...cfg.pi };
   cfg.gentleShell = { sessions: false, shareSessionTitles: false, phoneApprovals: false, ...cfg.gentleShell };
@@ -5311,6 +5551,81 @@ $('updApply').onclick = async () => {
     return;
   }
 };
+// Release notes Markdown (#1090): lists, paragraphs, headings, bold, italic, code and links. The notes come from
+// GitHub, so everything is built from text nodes, and only https addresses become links.
+const httpsUrl = (u) => { try { const url = new URL(u); return url.protocol === 'https:' ? url.href : null; } catch (_) { return null; } };
+function mdInline(s) {
+  // bounded: an unclosed [, ** or ` on a long line must not cost a scan to the end of the line at every character
+  const out = [], re = /\*\*([^*\n]{1,500})\*\*|\*([^*\s][^*\n]{0,500})\*|`([^`\n]{1,500})`|\[([^\]\n]{1,500})\]\(([^()\s]{1,2000})\)/g;
+  let last = 0, m;
+  while ((m = re.exec(s))) {
+    out.push(s.slice(last, m.index));
+    const href = m[4] && httpsUrl(m[5]);
+    out.push(m[1] ? h('strong', {}, mdInline(m[1])) : m[2] ? h('em', {}, mdInline(m[2])) : m[3] ? h('code', {}, m[3])
+      : href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, m[4]) : m[0]);
+    last = re.lastIndex;
+  }
+  out.push(s.slice(last));
+  return out;
+}
+function mdBlocks(md) {
+  const blocks = [];
+  let cur = null, m;
+  for (const line of String(md ?? '').replace(/\r/g, '').split('\n')) {
+    if (!line.trim()) cur = null;
+    else if ((m = /^ {0,3}#{1,6} +(.*)$/.exec(line))) { blocks.push({ tag: 'h5', text: m[1] }); cur = null; }
+    else if (/^ {0,3}(?:-{3,}|\*{3,}|_{3,}) *$/.test(line)) { blocks.push({ tag: 'hr' }); cur = null; }
+    else if ((m = /^( *)[-*+] +(.*)$/.exec(line)) && (m[1].length <= 3 || (cur && cur.tag !== 'p'))) {
+      // an item indented under another item is nested one level (deeper ones stay at that level)
+      const nested = m[1].length >= 2 && cur && cur.tag !== 'p';
+      blocks.push(cur = { tag: nested ? 'li2' : 'li', text: m[2] });
+    }
+    else if (cur) cur.text += ' ' + line.trim(); // an indented continuation, or the next line of a paragraph
+    else blocks.push(cur = { tag: 'p', text: line.trim() });
+  }
+  const out = [];
+  let ul = null, sub = null;
+  for (const b of blocks) {
+    const e = b.tag === 'hr' ? h('hr') : h(b.tag === 'li2' ? 'li' : b.tag, {}, mdInline(b.text));
+    if (b.tag === 'li2' && ul?.lastElementChild) { if (!sub) ul.lastElementChild.append(sub = h('ul')); sub.append(e); }
+    else if (b.tag === 'li' || b.tag === 'li2') { sub = null; if (!ul) out.push(ul = h('ul')); ul.append(e); }
+    else { ul = sub = null; out.push(e); }
+  }
+  return out;
+}
+let changelogRun = 0; // a closed dialog ignores its late answer
+async function openChangelog() {
+  const run = ++changelogRun;
+  const title = h('h3', {}, t('s.upd.changelogTitle'));
+  const body = h('div', { class: 'changelog', 'aria-live': 'polite' }, h('p', { class: 'hint' }, t('s.upd.changelogLoading')));
+  $('modalBody').replaceChildren(title, body);
+  $('modalClose').textContent = t('s.ha.close');
+  onModalClose = () => { changelogRun++; $('modalClose').textContent = t('s.cancel'); $('updChangelog').focus(); };
+  $('modal').hidden = false;
+  $('modalClose').focus();
+  let r, ok = false;
+  try { const res = await fetch('/api/update/changelog'); ok = res.ok; r = await res.json(); } catch (_) { ok = false; } // no answer, or not JSON
+  if (run !== changelogRun) return;
+  if (!ok || !Array.isArray(r?.releases)) {
+    body.replaceChildren(h('p', { style: 'color:var(--danger)' }, t('s.upd.changelogFailed'))); // the agent's log says why
+    return;
+  }
+  if (r.from && r.latest && r.from !== r.latest) title.append(h('span', { class: 'hint' }, ` · ${r.from} → ${r.latest}`));
+  const lang = document.documentElement.lang || undefined;
+  body.replaceChildren(...(r.releases.length ? r.releases.map((rel) => {
+    // "2026-12-02", the date in CHANGELOG.md: a day of the calendar, not midnight UTC (which is the day before in the Americas)
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rel.date || '');
+    const href = httpsUrl(rel.url), date = ymd ? new Date(+ymd[1], ymd[2] - 1, +ymd[3]) : null;
+    return h('div', {},
+      h('h4', {}, href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, String(rel.version)) : String(rel.version),
+        date && !isNaN(date) ? h('small', { class: 'hint' }, date.toLocaleDateString(lang)) : null),
+      ...mdBlocks(rel.notes));
+  }) : [h('p', { class: 'hint' }, t('s.upd.changelogNone'))]));
+  // the dialog shows the newest 30; the rest are on the releases page
+  const older = r.more && httpsUrl(r.releasesUrl);
+  if (older) body.append(h('p', { class: 'hint' }, h('a', { href: older, target: '_blank', rel: 'noopener noreferrer' }, t('s.upd.changelogOlder'))));
+}
+$('updChangelog').onclick = openChangelog;
 $('lanRegen').onclick = () => {
   cfg.lan = { ...(cfg.lan || {}), token: '' };
   changed();
@@ -5449,6 +5764,20 @@ const AREAS = [
 const LAYOUT_ROWS = ['pages', 'shortcuts', 'rules'];
 // Kept reachable from the index: these are not areas, and their links are what old bookmarks and the tests use.
 const LEGACY_ROWS = ['webhooks', 'general', 'advanced'];
+const INDEX_COLLAPSED_KEY = 'pb-settings-index-collapsed';
+const collapsedIndexGroups = new Set();
+// The closed area that holds the open setting, shown open for this visit only: opening a setting never rewrites what
+// the reader chose to close.
+let revealedIndexGroup = '';
+try {
+  const stored = JSON.parse(localStorage.getItem(INDEX_COLLAPSED_KEY) || '[]');
+  if (Array.isArray(stored)) for (const id of stored) if (typeof id === 'string') collapsedIndexGroups.add(id);
+} catch (_) {}
+
+function setIndexCollapsed(id, collapsed) {
+  if (collapsed) collapsedIndexGroups.add(id); else collapsedIndexGroups.delete(id);
+  try { localStorage.setItem(INDEX_COLLAPSED_KEY, JSON.stringify([...collapsedIndexGroups])); } catch (_) {}
+}
 
 function generalCards() { return [...document.querySelectorAll('#general .card')]; }
 
@@ -5514,39 +5843,58 @@ function indexRow(href, slug, title) {
   return a;
 }
 
-// keepView: a save or a language change draws the list again, and a reader in the list keeps their link and its scroll
+function indexGroup(id, title, more = false) {
+  const items = h('div', { class: 'idx-links', id: 'idx-links-' + id });
+  const toggle = h('button', { type: 'button', class: more ? 'idx-sub' : 'idx-toggle',
+    id: 'idx-toggle-' + id, 'aria-label': title, 'aria-controls': items.id }, more ? title : '');
+  toggle.addEventListener('click', () => {
+    const query = $('idxFilter')?.value || '';
+    const open = toggle.getAttribute('aria-expanded') !== 'false';
+    if (revealedIndexGroup === id) revealedIndexGroup = '';
+    setIndexCollapsed(id, open);
+    filterIndex(query);
+  });
+  const href = '#s/' + id;
+  const heading = more ? toggle : h('div', { class: 'idx-heading' },
+    h('a', { class: 'idx-title-link', href, 'data-area-link': id }, title), toggle);
+  const group = h('div', { class: more ? 'idx-rest' : 'idx-group' }, heading, items);
+  group.dataset.area = id;
+  return { group, items };
+}
+
+// keepView: a save or a language change draws the list again, and a reader in the list keeps their focus and scroll
 function buildIndex({ keepView = false } = {}) {
   const host = $('idxList');
   if (!host) return;
   const query = $('idxFilter')?.value || '';
   const nav = $('nav');
-  const focusedHref = host.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
+  const focusedIndex = host.contains(document.activeElement) ? document.activeElement : null;
+  const focusedHref = focusedIndex?.getAttribute('href');
+  const focusedId = focusedIndex?.id;
   const navTop = nav ? nav.scrollTop : 0;
   for (const card of generalCards()) card.dataset.slug = slugOf(card);
   host.textContent = '';
   for (const area of AREAS) {
-    const href = area.id === 'layout' ? '#pages' : '#s/' + area.id;
-    const heading = h('a', { class: 'idx-title-link', href, 'data-area-link': area.id }, h('span', { class: 'idx-title' }, t(area.key)));
-    const group = h('div', { class: 'idx-group' }, heading);
-    group.dataset.area = area.id;
+    const { group, items } = indexGroup(area.id, t(area.key));
     if (area.id === 'layout') {
-      for (const id of LAYOUT_ROWS) group.append(indexRow('#' + id, '', t('s.nav.' + id)));
+      for (const id of LAYOUT_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
     } else {
       for (const card of generalCards().filter((c) => c.dataset.area === area.id)) {
-        group.append(indexRow('#s/' + area.id + '/' + card.dataset.slug, card.dataset.slug, cardTitle(card)));
+        items.append(indexRow('#s/' + area.id + '/' + card.dataset.slug, card.dataset.slug, cardTitle(card)));
       }
     }
     host.append(group);
   }
-  const rest = h('div', { class: 'idx-rest' }, h('span', { class: 'idx-sub' }, t('s.idx.more')));
-  for (const id of LEGACY_ROWS) rest.append(indexRow('#' + id, '', t('s.nav.' + id)));
+  const { group: rest, items } = indexGroup('more', t('s.idx.more'), true);
+  for (const id of LEGACY_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
   host.append(rest);
   refreshIndexStatus();
   filterIndex(query);
   markIndex({ reveal: !keepView });
   if (keepView) {
     if (nav) nav.scrollTop = navTop;
-    if (focusedHref) [...host.querySelectorAll('a')].find((a) => a.getAttribute('href') === focusedHref)?.focus({ preventScroll: true });
+    const focus = focusedId ? $(focusedId) : [...host.querySelectorAll('a')].find((a) => a.getAttribute('href') === focusedHref);
+    focus?.focus({ preventScroll: true });
   }
 }
 
@@ -5581,7 +5929,14 @@ function markIndex({ reveal = true } = {}) {
   });
   // #general is the broad settings overview; keeping its legacy row in view would scroll the new grouped index
   // straight to the bottom on load and hide the areas users need to discover.
-  if (row && reveal && r.legacy !== 'general') revealIndexRow(row);
+  if (row && reveal && r.legacy !== 'general') {
+    const group = row.closest('[data-area]');
+    const query = $('idxFilter')?.value || '';
+    // also while filtering: the filter keeps its matches visible, and the right area is open once it clears
+    const area = group && collapsedIndexGroups.has(group.dataset.area) ? group.dataset.area : '';
+    if (area !== revealedIndexGroup) { revealedIndexGroup = area; filterIndex(query); }
+    if (!row.hidden && !row.closest('[hidden]')) revealIndexRow(row);
+  }
 }
 // The list is taller than the window and scrolls in its own column: the row that just opened is brought back into it,
 // so opening a setting near the bottom does not leave the reader looking at the top of a list that no longer says where
@@ -5602,14 +5957,22 @@ function filterIndex(query) {
   let shown = 0;
   document.querySelectorAll('#idxList .idx-group, #idxList .idx-rest').forEach((group) => {
     let visible = 0;
-    const areaMatch = !!needle && (group.querySelector('.idx-title-link, .idx-sub')?.textContent || '').toLowerCase().includes(needle);
+    const toggle = group.querySelector('.idx-toggle, .idx-sub');
+    // an area's name matches only from the start of one of its words, so "on" doesn't list every Connections row
+    const title = (group.querySelector('.idx-title-link, .idx-sub')?.textContent || '').toLowerCase();
+    const matchesGroup = !needle || title.startsWith(needle) || title.split(/\s+/).some((w) => w.startsWith(needle));
     group.querySelectorAll('a[data-slug], a[data-section]').forEach((a) => {
       // a row the page keeps off this system matches nothing, whatever it says
-      const hit = !a.classList.contains('idx-off') && (areaMatch || !needle || (a.textContent || '').toLowerCase().includes(needle));
+      const hit = !a.classList.contains('idx-off') && (matchesGroup || (a.textContent || '').toLowerCase().includes(needle));
       a.hidden = !hit;
       if (hit) visible++;
     });
     group.hidden = visible === 0;
+    const expanded = !!needle || group.dataset.area === revealedIndexGroup || !collapsedIndexGroups.has(group.dataset.area);
+    // Keep matches open during search and preserve the manual state for when the filter clears.
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.disabled = !!needle;
+    group.querySelector('.idx-links').hidden = !expanded;
     shown += visible;
   });
   const empty = $('idxEmpty');

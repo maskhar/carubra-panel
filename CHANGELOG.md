@@ -2,30 +2,129 @@
 
 ## Unreleased
 
+## 0.10.9 — 2026-12-03
+
+- **GitHub stars** widget (AI & code): the star counts of up to 8 public repositories you list in its options, with
+  the change today and over the last 7 days. The agent asks `api.github.com` only while the widget is on an enabled
+  page, each repository at most every 20 minutes, and waits for GitHub's reset when the hourly limit runs out; a
+  private, mistyped or missing repository shows as not found. One count per day is kept on the computer for the
+  changes (#1133).
+- Simplified Chinese: standard hardware terms in the GPU cards and charts (功耗, 显存, 共享内存), the moon phases, and
+  the gaps in widget options, audio and OBS controls filled; the driver version and "then {title} at {time}" in Next
+  Up are now translated in every language (#1138, [DaliBerr](https://github.com/DaliBerr)).
+- Android **Wake the PC**: on phones that refuse to bind a socket to the Wi-Fi network (HyperOS, for one), the magic
+  packet now leaves from the phone's own address on that network instead of not at all, and a failed send is written to
+  the log (tag `PhoneBox`) instead of being silent (#1135, report and diagnosis by
+  [jrevenga](https://github.com/jrevenga)).
+- **Bambu Lab printer** widget (Web & data): each Bambu Lab printer on the local network with its state, progress,
+  time left, finish time, layer, file and temperatures, from Settings › General › Bambu Lab printers. Off by default
+  and read-only: the agent reads only the printer's report over its own MQTT over TLS and asks only while a widget
+  shows it. The first **Test** only reads the printer's certificate and shows it; the access code goes on the second
+  press, to that certificate only, and a changed certificate is an error, never pinned again silently. The phone never
+  gets an address, serial number or code (#1064, #1075, [onderlapcin](https://github.com/onderlapcin)).
+- **Klipper printer** widget (Web & data): printers that run Klipper with Moonraker, such as the Snapmaker U1 or a
+  Voron, with their state, progress, time left, finish time, layer, file, each tool head's filament and the
+  temperatures; a compact view at 3 × 2 and smaller. Off by default and read-only (no G-code), asked only while a
+  widget shows a printer, local addresses only (a name that resolves to a public address is refused before anything
+  is sent), and the optional Moonraker API key is write-only and never reaches the phone or the log (#1087, #1088,
+  [AhmetErciyas](https://github.com/AhmetErciyas)).
+- Settings › Updates: a **See changelog** button shows what is new between the installed version and the latest
+  release, newest first, read from GitHub only when the dialog opens and shown without any HTML from the notes (#1090,
+  #1092, [chareca](https://github.com/chareca)).
+- **Discord quick view** and **Discord ping ticker** widgets: the active chat's latest messages without opening the
+  Discord widget's chat tab, and a ticker of recent pings that can be cleared per widget; the ping text is off by
+  default (#1076, [akiistaken](https://github.com/akiistaken)).
+- **Rotate through the pages automatically** (Settings › Display › Page switching, off by default): the panel steps
+  through the chosen pages every few seconds (minimum 5), with no countdown, vibration or wake; a step that can't
+  happen now is skipped. Rules and webhooks still interrupt it, the burn-in dim still comes on, and with rules paused
+  the panel goes home as before (#971, #972, [Simaski17](https://github.com/Simaski17)).
+- **White** theme (Settings › Display): high-contrast text, controls and charts on white, with distinct status
+  colours, multi-series charts told apart by line style, and the wallpaper, artwork and accent kept; every template is
+  checked for contrast (#383, #1026). An optional **E-ink screen** setting, for any theme, turns off pulsing, motion and
+  text shadows, changes pages without animation, slows visual updates and skips the live audio levels (#383, #1027,
+  [e-dewailly](https://github.com/e-dewailly)).
+- **Swap** on Linux and macOS: used / total swap as a metric tile, a gauge, a chart series and a bar in Memory &
+  disks; a small swap is shown to the hundredth of a GB, and a computer without swap records no zeros (#1007,
+  [macaury](https://github.com/macaury)).
+- WorkBuddy in AI sessions (Settings › General › WorkBuddy, off by default): a chat's task progress (`3/7`) and the
+  last turn's change counts (`3 files · +127 −40`); step and file names only with a second switch (#852, #853,
+  [elong365](https://github.com/elong365)).
+- Slack widget: a refresh button asks Slack now; a tap joins a poll that is already running and never shortens a
+  rate-limit wait (#949, #955, [Captain-Sangam](https://github.com/Captain-Sangam)).
+- Now Playing: a quick swipe that starts on the position bar or the volume turns the page; a tap still seeks, and a
+  press held for about 300 ms arms the scrub or the volume drag (#881, #948,
+  [MarioSousa00](https://github.com/MarioSousa00)).
+- Now playing without a length (Firefox's own player on Linux): no "0:00 / 0:00", and on Linux a playing player that
+  reports a length comes first, while the shown player stays as long as it plays (#932, #937,
+  [mikicolmena](https://github.com/mikicolmena)).
+- Settings: the index's areas can be closed and stay closed; opening a setting in a closed area shows it for that
+  visit only, and an area name matches the filter only from the start of a word (#1058,
+  [OtosanX](https://github.com/OtosanX)).
+- Phone app updates: after a failed install the agent waits (1, 5, then 15 minutes) instead of installing again every
+  minute, also when the phone drops off adb in between, and logs each new try (#1065,
+  [rbferreira](https://github.com/rbferreira)).
+- macOS: the agent no longer dies with SIGHUP under launchd when stopping a program leaves a stopped child behind
+  (#1030, #1032, [GauravRatnawat](https://github.com/GauravRatnawat)).
+- Note widget: the editor opens at the top of the screen, and on a phone in landscape it is compact (three lines
+  beside the buttons), so the on-screen keyboard no longer covers it (#1110, report by
+  [Varucard](https://github.com/Varucard)).
+- Linux Now Playing: a live stream in Chromium (a YouTube live, for example) shows the live screen, with no times and
+  no seeking, instead of a timeline that jumped back every few seconds. Chromium reports such a stream's length as
+  "no end" (#1113, #1115, [claytonweme](https://github.com/claytonweme)).
+- Community add-ons: PhoneBox Reminders (Windows), reminders written in a note on the panel (#1114,
+  [Varucard](https://github.com/Varucard)).
+- Settings: keys and tokens (the Wi-Fi and webhook keys, Home Assistant, OBS, Discord, Spotify, Plex and Immich) are
+  left out of `GET /api/settings` for every caller but the settings page, as Steam's key already was. A save without a
+  key keeps the stored one, `""` clears it, and a key bound to an address is not sent to a new address by a client that
+  never had it. This keeps keys out of plain reads by add-ons and scripts; it is not a login (#1018, #1122,
+  [kumarankitmaurya](https://github.com/kumarankitmaurya)).
+- Android: the app's data, including the keys to your paired computers, is left out of Android backups and transfers to
+  a new phone, so a restored or new phone has to be paired again (#1125,
+  [kumarankitmaurya](https://github.com/kumarankitmaurya)).
+- Phone bridge: the Contacts permission is asked for only on Samsung phones, the only ones whose call notifications
+  need a name looked up (#1124, [kumarankitmaurya](https://github.com/kumarankitmaurya)).
+- Shortcut icons: an `.exe` or `.lnk` on a OneDrive-synced Desktop gets its icon; only App Execution Alias stubs are
+  refused (#962, [susantedit](https://github.com/susantedit)).
+- Media remote: a **Show media sources** option (off by default) puts a row of letter badges for the players the
+  Control Deck lists in the widget's header. A tap only chooses the player, through the same choice as the Media
+  sources widget, and playback stays as it was; the row hides for a pinned player or with fewer than two players. Only
+  Windows lists more than one player today (#1043, #1046, [Mtatle](https://github.com/Mtatle)).
+
 ## 0.10.8 — 2026-12-02
 
-- Settings navigation: keep the search field visible, improve category grouping and selected states, and let category
-  headings open their settings directly. Searching now matches category names, and the `#general` overview keeps the
+- Personal build: keep the search field visible, improve category grouping and selected states, and let category
+  headings open their settings directly. Searching matches category names, and the `#general` overview keeps the
   first categories visible instead of scrolling the index to the bottom.
 
+- Docker widget: with both Docker and Podman installed, Podman's containers show again. The agent asked `docker`
+  first and moved on to `podman` only when `docker ps` failed, so a running Docker with no containers hid every
+  rootless Podman one, without an error. When the first command finds none, the other is asked too, and used for start /
+  stop / restart when it has some (#1074, report by [jara505](https://github.com/jara505)).
+- Night screen flashlight: a **Flashlight on the night screen** option (off by default, under Night mode) puts a small
+  icon under the night clock that lights the phone's flash, or a white screen at full brightness on a phone without
+  one. It goes out after 1, 5 or 15 minutes, on a tap anywhere, when the night screen ends or when the app leaves the
+  screen; no camera permission is needed (#369, #1073, [baraamoh18](https://github.com/baraamoh18)).
+- Calendar widget: ‹ and › next to the month's name show the previous and next months; tapping the name, or a minute
+  without a touch, goes back to the current one (#1071, [kaozteamx](https://github.com/kaozteamx)).
 
 ## 0.10.7 — 2026-12-02
 
-- Merge upstream PhoneBox 0.10.6 into personal build; keep 9Router quota and usage widgets, local dashboard authentication,
-  and account-specific AI quota rings. Move 9Router configuration into the upstream Settings › AI agents index.
-- Android and Windows artifacts use 0.10.7 so they can be identified and installed as updates to 0.10.2.
-- Settings: saving a focused setting keeps the current scroll position and keyboard focus.
+- Personal build: merge upstream PhoneBox 0.10.6 while keeping 9Router quotas and usage widgets, local dashboard
+  authentication and account-specific quota rings under Settings › AI agents.
+- Personal build: Android and Windows artifacts use 0.10.7 so they can update 0.10.2. Saving a focused setting keeps
+  its scroll position and keyboard focus.
+- 9Router usage: separate summary, trend, breakdown and recent-request sections; historical usage is distinct from
+  remaining quota. The Agent sends only bounded, sanitized aggregates over the existing paired-phone route.
+- 9Router: AI quotas shows each active account separately, while Quota ring can pin an account and quota window.
+  Stable opaque selectors replace raw connection IDs; account labels use display name or email.
+- 9Router dashboard login: a password can be stored in Windows Credential Manager without changing or restarting the
+  router. The session cookie stays in Agent memory; bad passwords are not retried automatically.
 
-- 9Router usage: add a separate widget with independent summary, trend, breakdown and recent-request sections,
-  period and metric selectors. Historical usage is distinct from remaining quota; the Agent sends only bounded,
-  sanitized aggregate records over its existing paired-phone route, without altering 9Router or saved layouts.
-- 9Router: AI quotas shows a separate card for each active account, while Quota ring can pin an account and quota
-  window without switching when either becomes unavailable. Only active accounts trigger opted-in usage requests;
-  stable opaque selectors replace raw connection IDs, and account labels use the 9Router display name or email.
-- 9Router dashboard login: Settings can store its password in Windows Credential Manager and authenticate to the
-  existing local router without changing or restarting it. The session cookie stays in Agent memory; bad passwords
-  are not retried automatically, and lockout cooldowns are honored.
-
+- Night mode in a dark room: the night screen now comes on when the room goes dark quickly. A light sensor reports only
+  when the light changes, and the panel passed a reading on at most every 0.7 s (a small change every 10 s), dropping
+  the rest; when the light fell fast, the last reading (0 lux) was dropped and none came after it, so the panel never
+  saw the room go dark. The latest held-back reading is now sent once its time comes, and the same goes for the light
+  coming back (#1063, report by [amirabasalinaghi](https://github.com/amirabasalinaghi)).
 ## 0.10.6 — 2026-12-02
 
 - Agent memory: reading Codex sessions no longer takes gigabytes. On its first look at a rollout written in the last

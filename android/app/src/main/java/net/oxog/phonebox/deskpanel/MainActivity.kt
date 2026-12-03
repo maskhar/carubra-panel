@@ -88,8 +88,10 @@ class MainActivity : Activity(), SensorEventListener {
     @Volatile private var resumed = false
     @Volatile private var volumeKeysFlipPages = true
     private val sensors by lazy { getSystemService(Context.SENSOR_SERVICE) as SensorManager? }
-    private var lastLux = -1f
-    private var lastLuxAt = 0L
+    private val light = LightRelay()
+    private val sensorHandler = Handler(Looper.getMainLooper())
+    private val lightFlush = Runnable { flushLight() }
+    private val torch by lazy { Torch(applicationContext) }
     private var near: Boolean? = null
 
     private val assetLoader by lazy {
@@ -831,11 +833,17 @@ class MainActivity : Activity(), SensorEventListener {
     }
 
     override fun onPause() {
-        resumed = false
+        // The flash goes out with the pause, under the lock the bridge's setTorch checks `resumed` with, so a light
+        // that raced the pause cannot outlast it; the panel's own off may not run once the WebView is paused.
+        synchronized(torch) {
+            resumed = false
+            torch.set(false)
+        }
         link.searchesAutomatically = false
         PhoneMediaMonitor.onChange = null
         dictation.cancel(0) // the microphone is never left open behind another app or a dark screen
         sensors?.unregisterListener(this)
+        sensorHandler.removeCallbacks(lightFlush)
         stream.stop()
         // WebView.onPause() leaves JavaScript running: tell the panel to stop polling and refreshing while nobody sees it
         if (hasWeb) {
@@ -858,6 +866,7 @@ class MainActivity : Activity(), SensorEventListener {
         fdChecks.shutdownNow()
         dictation.cancel(0)
         sensors?.unregisterListener(this)
+        sensorHandler.removeCallbacks(lightFlush)
         stream.stop()
         link.trackpadSocket.close()
         link.close()
@@ -877,11 +886,10 @@ class MainActivity : Activity(), SensorEventListener {
             Sensor.TYPE_LIGHT -> {
                 val lux = e.values[0]
                 val now = SystemClock.elapsedRealtime()
-                val jump = lastLux < 0 || kotlin.math.abs(lux - lastLux) > maxOf(3f, lastLux * 0.15f)
-                if (!jump && now - lastLuxAt < 10_000) return
-                if (now - lastLuxAt < 700) return
-                lastLux = lux; lastLuxAt = now
-                web.evaluateJavascript("window.onAndroidSensor && window.onAndroidSensor('light', $lux)", null)
+                if (light.offer(lux, now)) {
+                    sensorHandler.removeCallbacks(lightFlush)
+                    sendLight(lux)
+                } else scheduleLightFlush(now)
             }
             Sensor.TYPE_PROXIMITY -> {
                 val isNear = e.values[0] < minOf(5f, e.sensor.maximumRange)
@@ -890,6 +898,23 @@ class MainActivity : Activity(), SensorEventListener {
                 web.evaluateJavascript("window.onAndroidSensor && window.onAndroidSensor('proximity', $isNear)", null)
             }
         }
+    }
+
+    private fun sendLight(lux: Float) {
+        if (destroyed || !hasWeb) return
+        web.evaluateJavascript("window.onAndroidSensor && window.onAndroidSensor('light', $lux)", null)
+    }
+
+    /** A reading held back by [LightRelay] goes to the panel once due, as the sensor may not report again (#1063). */
+    private fun scheduleLightFlush(now: Long) {
+        sensorHandler.removeCallbacks(lightFlush)
+        val at = light.dueAt() ?: return
+        sensorHandler.postDelayed(lightFlush, maxOf(0L, at - now))
+    }
+
+    private fun flushLight() {
+        val now = SystemClock.elapsedRealtime()
+        light.flush(now)?.let { sendLight(it) } ?: scheduleLightFlush(now)
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
@@ -1052,6 +1077,10 @@ class MainActivity : Activity(), SensorEventListener {
                 window.attributes = lp
             }
         }
+
+        /** The night screen's flashlight (see [Torch]); true when the flash is now in the asked state. */
+        @JavascriptInterface
+        fun setTorch(key: String, on: Boolean): Boolean = ok(key) && synchronized(torch) { (!on || resumed) && torch.set(on) }
 
         @JavascriptInterface
         fun haptic(key: String) {

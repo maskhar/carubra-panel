@@ -14,7 +14,7 @@ test('settings page loads and navigates with the live preview stage saved', asyn
   await page.locator('nav a[href="#general"]').click();
   await expect(page.locator('section#general')).toHaveClass(/\bon\b/);
   await expect(page.locator('section#pages')).not.toHaveClass(/\bon\b/);
-  await page.locator('nav a[href="#pages"]').click();
+  await page.locator('nav a[data-section="pages"]').click();
   await expect(page.locator('section#pages')).toHaveClass(/\bon\b/);
   expect(errors).toEqual([]);
 });

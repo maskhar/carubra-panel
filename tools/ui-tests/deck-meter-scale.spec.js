@@ -27,6 +27,8 @@ test('the meter maps a peak to dB', async ({ page }) => {
 });
 
 test('each channel bar is clipped to its level and keeps its colours in place', async ({ page }) => {
+  // The demo intercepts fetch in-page and adds random wobble to meter peaks. Keep its live reading at fixture peaks.
+  await page.addInitScript(() => { Math.random = () => 0.5; });
   await show(page);
   // the demo's Spotify and Browser sessions peak at 0.55 and 0.25
   for (const [name, peak] of [['Spotify', 0.55], ['Browser', 0.25]]) {

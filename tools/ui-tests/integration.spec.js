@@ -370,7 +370,7 @@ test('Apply JSON fills defaults for a partial config instead of breaking the edi
   await page.locator('#applyJson').click();
   await expect(page.locator('#jsonErr')).toHaveText('');
   // the fragment has no pages array: defaults keep renderPages working — the empty list still shows its buttons
-  await page.locator('a[href="#pages"]').click();
+  await page.locator('a[data-section="pages"]').click();
   await expect(page.locator('#pageTabs button', { hasText: 'New page' })).toBeVisible();
   // and the form keeps answering: the night screen slider read its (defaulted) section without throwing
   await page.locator('a[href="#general"]').click();
@@ -386,7 +386,7 @@ test('Apply JSON gives pasted widgets a valid grid position', async ({ page }) =
   await page.locator('#json').fill('{"pages": [{"id": "p", "title": "P", "widgets": [{"id": "w1", "type": "clock"}]}]}');
   await page.locator('#applyJson').click();
   await expect(page.locator('#jsonErr')).toHaveText('');
-  await page.locator('a[href="#pages"]').click();
+  await page.locator('a[data-section="pages"]').click();
   const wb = page.locator('#canvas .wb');
   await expect(wb).toHaveCount(1);
   // a positionless clock takes its catalog default size at the top-left cell instead of an invalid gridArea

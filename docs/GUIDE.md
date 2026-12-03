@@ -100,15 +100,21 @@ kept on the phone and survives a reload of the panel.
 | **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch · **Next alarm** (the phone's next alarm, the one in the status bar, with a countdown; tap to open it in the app that set it; phone app only) |
 | **Weather & sky** | Weather · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
 | **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
-| **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell) · GitHub · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
+| **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell) · GitHub · **GitHub stars** (the star counts of public repositories you list, with the change since yesterday and over a week; see [below](#github-stars)) · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
 | **Personal** | **Agenda** (Google / Outlook / iCloud calendars) · Note (edit it from the phone) · Checklist (resets daily) · Counter · Breathe · Quote · Title · Phone battery · **Computers** (switch between paired computers) · **Photo frame** (a slideshow from a photo folder on the PC or an Immich album) |
-| **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
+| **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **Bambu Lab printer** (the print's progress, the time left and when it will be done, the layer and the temperatures of your Bambu Lab printers; see [below](#bambu-lab-printers) and [BAMBU.md](BAMBU.md)) · **Klipper printer** (Klipper printers with Moonraker, such as the Snapmaker U1: the progress, the time left and when it will be done, the layer, each tool head's filament and the temperatures; see [below](#klipper-printers) and [KLIPPER.md](KLIPPER.md)) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
 
 Widgets scale to the size you give them. Weather, air quality, rates, crypto and Hacker News come straight from free
 public APIs ([Open-Meteo](https://open-meteo.com), [Frankfurter](https://frankfurter.dev), [CoinGecko](https://www.coingecko.com),
 [HN](https://github.com/HackerNews/API)) on the phone, without API keys, and keep their last data when offline.
 If the phone has no internet, these five supported HTTPS feeds can fall back through the agent over USB.
 The feed proxy is not available over Wi-Fi. See [PRIVACY.md](../PRIVACY.md) for the services contacted.
+
+**Now playing on Linux** reads the players through `playerctl` (MPRIS). Firefox's own player gives no length or
+position, so a browser video shows no timeline; on KDE Plasma, install the **Plasma Integration** add-on in the browser
+(the `plasma-browser-integration` package is the other half), and while its player is the one shown, the video shows
+its time and length and seeks. A player that is playing stays shown, though, so a video already shown through Firefox's
+own player keeps showing no timeline; the add-on's player is picked when nothing playing was shown before.
 
 **Camera** shows an IP camera that streams over RTSP. Add it in **Settings › General › Cameras** with a name and its
 RTSP address (`rtsp://user:password@192.168.1.20:554/…`; the camera's manual or app has the exact path), then pick it
@@ -335,6 +341,33 @@ From a script or another program on the computer, the same run is `POST /api/run
 A negative range gives arguments such as `-5`, which some programs read as an option: use a range from 0 when the
 program would.
 
+### Klipper printers
+
+The **Klipper printer** widget reads printers that run Klipper with Moonraker (the API behind Mainsail and Fluidd), such
+as the Snapmaker U1. Enter each printer's IP address in **Settings › General › Klipper printers** (port 7125 unless you
+changed it), press **Test**, then add the widget: the agent asks a printer only while a widget shows it, and only reads.
+An API key is needed only when Moonraker asks for one. At 3 × 2 or smaller the widget switches to a compact view. More
+in [KLIPPER.md](KLIPPER.md).
+
+### Bambu Lab printers
+
+The **Bambu Lab printer** widget needs each printer's IP address, serial number and **LAN access code**, entered in
+**Settings › General › Bambu Lab printers**. The access code is an eight-character code on the printer's own screen, not
+your Bambu account password: on the X1, P1, H2 series and X2D under **Settings › Network** (or **WLAN**), on the A1 and
+A1 mini under **Settings › LAN Only Mode**, next to the IP address. Bambu Studio's **Device** tab shows it too for a
+printer in LAN mode. Press **Test** to pin the printer's certificate and again to check the code, then add the widget: the
+agent connects to a printer only while a widget shows it. More in [BAMBU.md](BAMBU.md).
+
+### GitHub stars
+
+The **GitHub stars** widget shows the star counts of public GitHub repositories. List them in the widget's options, one
+per line, as `owner/name` (a `github.com/owner/name` address works too); up to 8 in all, across every GitHub stars widget.
+The agent reads each one from `api.github.com` every 20 minutes, and only while a widget on an enabled page lists it.
+GitHub allows 60 requests an hour per address without a sign-in, so 8 repositories use under half of it. It keeps one
+count per day, so the widget shows the change since yesterday (**+12 today**) and over at least a week (**+80 in 7
+days**) once it has those counts; a repository read for the first time shows only its count. A private or mistyped
+repository shows *Not found, or not public*.
+
 ## Synced lyrics
 
 The **Synced lyrics** widget shows the words of the song playing on the computer, the sung line lit and kept in the
@@ -359,12 +392,14 @@ Double-click the tray icon on Windows (or open <http://127.0.0.1:8765>):
 
 The index on the left lists every setting once, grouped into **Layout**, **Widgets & data**, **Connections**, **Device**,
 **AI agents** and **System**. Opening one shows only that setting, under its area and name, so the list stays on screen
-instead of one page of every card in the section. **Filter settings** narrows the list by name and by the values it shows,
+instead of one page of every card in the section. **Filter settings** matches area names, setting names and the values they show,
 so typing `off` keeps every entry that says Off. An entry with one value to report states it on the right while it is
 closed, so you can see what is on and what was never set without opening anything. **All sections** at the bottom of the
 list still opens Webhooks, the whole General section and Advanced; a link such as
 `http://127.0.0.1:8765/settings/#s/device/night` opens one setting directly, and `#general` keeps working as before.
-Save stays one action for every change made anywhere on the page.
+Select an area heading to collapse or expand its rows. The browser remembers which areas you close. Filtering shows
+matches inside those areas, and opening a setting by its link expands its area. Save still applies changes across every
+section.
 
 - **Pages**: add pages from templates, reorder, show/hide, export and import them as files, choose how long each page
   may stay before the panel goes home; arrange widgets on a phone-sized canvas (drag to move, drag
@@ -394,8 +429,9 @@ Save stays one action for every change made anywhere on the page.
   *Takes a number from a Custom HTML page or a script* and give the lowest and highest number and the step. See
   [Numbers for a shortcut](#numbers-for-a-shortcut).
 - **Webhooks**: the webhook key, copy-paste examples, test buttons and the values pushed so far.
-- **General**: weather location search, the temperature unit (°C or °F) and the forecast model; calendars (ICS links from Google, Outlook or iCloud), Home Assistant, OBS and [MQTT](MQTT.md)
-  connections; night mode; theme and accent colour, orientation (landscape, portrait or follow the phone; how a page looks upright is set in **Pages**), clock seconds,
+- **General**: weather location search, the temperature unit (°C or °F) and the forecast model; calendars (ICS links from Google, Outlook or iCloud), Home Assistant, OBS, [MQTT](MQTT.md), [Bambu Lab printers](BAMBU.md) and [Klipper printers](KLIPPER.md)
+  connections; night mode, with an optional flashlight icon on the night screen (the phone's flash, or a white screen when
+  it has none; a tap, the chosen 1, 5 or 15 minutes, or leaving the app turns it off); theme and accent colour, orientation (landscape, portrait or follow the phone; how a page looks upright is set in **Pages**), clock seconds,
   vibration, the message when a session finishes, volume-key paging and the phone's sensors (brightness that follows the room, the night screen when the
   room goes dark, wave to wake it); [OLED burn-in protection](#appearance); [page switching](#rules) (home page, countdown, back home after);
   kiosk options (screen pinning, the panel as the phone's home screen so it starts after a reboot, keep the phone
@@ -534,8 +570,8 @@ Share what you copy between the Mac and the phone. It starts with the clipboard.
   missed call is sent as "Missed call". Calls show who is calling; the voice stays on the phone. Answer there. If the Mac is asleep or away, notifications are kept for two minutes and sent when it
   is back, then dropped (a login code older than that is no use). On a Samsung phone a ringing call is posted by the in-call
   app rather than the dialer, so it is sent whenever the default dialer is on your app list (other apps' calls, such as
-  WhatsApp, follow your list like any notification); an outgoing call looks the same there and is sent too. Opening the
-  Phone bridge screen while notifications are enabled can prompt once for **Contacts**. If Android shows only the
+  WhatsApp, follow your list like any notification); an outgoing call looks the same there and is sent too. On a
+  Samsung phone, opening the Phone bridge screen while notifications are enabled can prompt once for **Contacts**. If Android shows only the
   number and you allow access, the caller's name is shown on the Mac instead of the
   number (one lookup of that number, nothing is read in bulk or kept), and a name that arrives a moment later replaces
   the first notification.
@@ -803,6 +839,16 @@ dropped, so a burst of rules never bounces the screen back and forth. Settings �
 countdown, how long to wait after a touch, the minimum time between switches, the home page and how long a rule may
 keep its page (30 minutes by default, so a rule that never ends can't hold the panel for good; 0 keeps it for as long
 as the rule lasts). The phone's overview (and the Rules widget) pauses all rules for an hour.
+
+**Automatic rotation** (Settings › Display › Page switching) steps through the pages on their own, for a desk panel that
+always shows something different. **Pages in the rotation** picks which pages cycle; the rest stay one swipe away and
+can still be opened by hand. Each step scrolls straight to the next page: no countdown card, no vibration, no waking a
+dimmed panel, and it does not count as a touch, so the dim still comes on. A step that cannot happen now is skipped
+instead of waiting: while the panel has been touched recently, the pause is on, the overview or a sheet is open, the
+night screen is up, a rule holds its own page (within *A rule keeps its page at most*), the rules are paused, or a fade
+is running. Steps keep the minimum gap, counted from the last step or any other page change. While it rotates, the idle
+return doesn't take the panel home; with the rules paused from the overview it doesn't rotate, and the idle return works
+as usual. Rules and webhooks still interrupt the rotation, which continues after their back.
 
 With **only while it lasts**, the effect ends with the condition: the phone goes back to the page it was on (unless
 you moved on yourself) and stays on the rule's page instead of returning home when idle; a pushed value is removed
